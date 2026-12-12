@@ -1,0 +1,152 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import Disclaimer from "../../components/Disclaimer.astro";
+import FaqSection from "../../components/FaqSection.astro";
+import AffiliateAdButton from "../../components/AffiliateAdButton.astro";
+import { JOB_GROUPS, CAREER_AGENTS, PHARMA_LINK } from "../../data/career-by-job";
+
+const title = "職種別の転職相談窓口一覧｜ITエンジニア・コンサル・経理・薬剤師ほか";
+const description =
+  "転職を考えはじめた人向けに、職種・分野ごとの転職相談の窓口を一覧で整理。ITエンジニア、コンサル・M&A、会計・経理、マーケティング・クリエイティブ、薬剤師などを、各社の公式サイトで確認した内容で紹介します。広告(PR)を含みます。";
+const checkedAt = "2026-11-07";
+
+// この一覧は、実装が決まるまで検索結果に出さない（運営者の承認後に noindex を外し、sitemap に追加する）
+const noindex = true;
+
+const groups = JOB_GROUPS.map((g) => ({ ...g, agents: CAREER_AGENTS.filter((a) => a.group === g.id) })).filter((g) => g.agents.length > 0);
+
+const faqItems = [
+  {
+    question: "転職を決めていなくても相談できますか？",
+    answer:
+      "対応はサービスごとに異なります。相談の対象や条件は、各社の公式サイトで確認してください。相談したあとに応募するか、転職するかは、自分で決めます。",
+  },
+  {
+    question: "複数の窓口に相談してもよいですか？",
+    answer:
+      "かまいません。窓口ごとに扱う求人や得意な領域、担当者の見立てが異なるため、比べることで自分の経験への見方の違いが分かります。ただし、同じ求人に重複して応募しないよう、応募状況は自分で管理します。",
+  },
+  {
+    question: "年齢や住んでいる地域の条件に合わないときはどうなりますか？",
+    answer:
+      "窓口によっては、対象となる年代・地域・経験が決まっていて、合わない場合は紹介が難しいことがあります。申込の前に、公式サイトの対象の記載を確認してください。",
+  },
+  {
+    question: "薬剤師の転職はどこを見ればよいですか？",
+    answer:
+      "姉妹サイトの「ファーマバンク」に、薬剤師向けの転職の考え方と、薬剤師向けサービスの比較ページへの案内があります。このページには、薬剤師向けの広告は載せていません。",
+  },
+];
+
+const articleJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: title,
+  description,
+  datePublished: checkedAt,
+  dateModified: checkedAt,
+  author: { "@type": "Organization", name: "SOKUNOBANK運営事務局" },
+  publisher: { "@type": "Organization", name: "SOKUNOBANK運営事務局" },
+};
+---
+
+<Layout title={title} description={description} noindex={noindex}>
+  <Breadcrumbs items={[{ label: "ホーム", href: "/" }, { label: "職種別の転職相談窓口一覧" }]} />
+
+  <div class="container section-tight prose">
+    <h1>職種別の転職相談窓口一覧</h1>
+    <p class="meta">各社の公式サイトで確認(確認日 {checkedAt})・一般的な情報の整理</p>
+
+    <p class="pr-note"><span class="pr-label">PR</span>このページには広告(PR)を含みます。広告を含む箇所には「PR」と表示しています。当サイトは、リンク先のサービスの利用により報酬を受け取る場合があります。当サイトは職業紹介を行っていません。</p>
+
+    <p>
+      転職を考えはじめたとき、どの窓口に相談すればよいかは、職種や働きたい地域によって変わります。このページは、職種・分野ごとに、相談できる窓口を一覧にしたものです。
+      掲載している内容は、各社の公式サイトに書かれていることだけです。年収が上がる、転職できると保証するものではありません。
+    </p>
+
+    <h2>結論:職種と地域で絞り、条件を公式サイトで確認する</h2>
+    <ol>
+      <li><strong>職種・分野</strong>が合う窓口を選ぶ。専門に特化した窓口は、経験の伝え方まで相談しやすい。</li>
+      <li><strong>対象の年代・地域・経験</strong>は窓口ごとに違う。申込の前に、公式サイトで確認する。</li>
+      <li><strong>複数の窓口に相談して比べてよい</strong>。応募するかどうかは、自分で決める。</li>
+    </ol>
+
+    <h2>職種・分野から探す</h2>
+    <table class="responsive-table">
+      <thead><tr><th>職種・分野</th><th>窓口</th></tr></thead>
+      <tbody>
+        {groups.map((g) => (
+          <tr>
+            <td data-label="職種・分野"><a href={`#${g.id}`}>{g.label}</a></td>
+            <td data-label="窓口">{g.agents.map((a) => a.name).join("、")}</td>
+          </tr>
+        ))}
+        <tr>
+          <td data-label="職種・分野"><a href="#pharmacist">薬剤師</a></td>
+          <td data-label="窓口">ファーマバンク(姉妹サイト)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    {groups.map((g) => (
+      <section id={g.id}>
+        <h2>{g.label}</h2>
+        <p>{g.lead}</p>
+        {g.agents.map((a) => (
+          <div class="agent-card" id={`agent-${a.id}`}>
+            <h3><span class="pr-label">PR</span>{a.name}</h3>
+            <p>{a.summary}</p>
+            {a.target && <p><strong>対象:</strong>{a.target}</p>}
+            {a.fee && <p><strong>費用:</strong>{a.fee}</p>}
+            <p><strong>確認してほしいこと:</strong>{a.caution}</p>
+            <p class="source">公式情報の確認日:{a.verifiedOn}　<a href={a.officialUrl} target="_blank" rel="nofollow noopener">公式サイト</a></p>
+            <AffiliateAdButton label={a.name} htmlContent={a.rawTag} />
+            <p class="ad-note">広告(PR)です。</p>
+          </div>
+        ))}
+      </section>
+    ))}
+
+    <section id="pharmacist">
+      <h2>薬剤師</h2>
+      <p>薬剤師の転職は、姉妹サイトの「ファーマバンク」でまとめています。</p>
+      <div class="agent-card">
+        <h3>{PHARMA_LINK.label}</h3>
+        <p>{PHARMA_LINK.summary}</p>
+        <p class="source">確認日:{PHARMA_LINK.verifiedOn}　<a href={PHARMA_LINK.href} target="_blank" rel="noopener">ファーマバンクの転職ページを見る</a>（このカードは広告ではありません）</p>
+      </div>
+    </section>
+
+    <h2>相談の前に整理しておくこと</h2>
+    <table class="responsive-table">
+      <thead><tr><th>確認すること</th><th>内容</th></tr></thead>
+      <tbody>
+        <tr><td data-label="確認すること">転職の目的</td><td data-label="内容">年収・働き方・仕事内容・勤務地のうち、何を変えたいかを1〜2つに絞る。</td></tr>
+        <tr><td data-label="確認すること">経験の棚卸し</td><td data-label="内容">担当した仕事を、役割・期間・成果の順に書き出す。数字で示せるものは数字にする。</td></tr>
+        <tr><td data-label="確認すること">譲れない条件</td><td data-label="内容">勤務地・勤務時間・年収の下限など、条件に合わなければ見送る線を決める。</td></tr>
+        <tr><td data-label="確認すること">公式サイトの対象</td><td data-label="内容">対象の年代・地域・経験が自分に合うか。費用の記載があるか。</td></tr>
+        <tr><td data-label="確認すること">求人の中身</td><td data-label="内容">固定給と変動給の内訳、役割、評価の仕組み。募集ごとに異なるため、面談で確認する。</td></tr>
+      </tbody>
+    </table>
+
+    <Disclaimer text="このページは一般的な情報の整理であり、特定のサービスの利用や転職を勧めるものではありません。掲載内容は変更される場合があります。最新の情報と条件は、各社の公式サイトで確認してください。" />
+
+    <FaqSection items={faqItems} />
+
+    <p class="note">
+      このサイトについて:<a href="/about/">運営者情報</a>・<a href="/advertising/">広告掲載について</a>・<a href="/privacy/">プライバシーポリシー</a>。
+    </p>
+  </div>
+</Layout>
+<script type="application/ld+json" set:html={JSON.stringify(articleJsonLd)} />
+
+<style>
+  .meta { color: var(--color-text-muted); font-size: 0.9rem; margin-top: -0.5rem; }
+  .note { color: var(--color-text-muted); font-size: 0.85rem; }
+  .pr-note { background: var(--color-warn-bg); border: 1px solid var(--color-warn-border); border-radius: var(--radius-md); padding: 0.7rem 1rem; font-size: 0.88rem; }
+  .pr-label { display: inline-block; font-size: 0.72rem; font-weight: 700; line-height: 1; padding: 0.22rem 0.45rem; margin-right: 0.45rem; border-radius: 4px; border: 1px solid currentColor; color: var(--color-text-muted); vertical-align: middle; }
+  .agent-card { border: 1px solid var(--color-border, #dde3ea); border-radius: var(--radius-md); padding: 1rem 1.1rem; margin: 1rem 0; background: var(--color-surface, #fff); }
+  .agent-card h3 { margin-top: 0; }
+  .agent-card .source, .agent-card .ad-note { color: var(--color-text-muted); font-size: 0.82rem; margin: 0.4rem 0; }
+</style>
