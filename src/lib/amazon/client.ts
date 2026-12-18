@@ -25,7 +25,17 @@ export interface AmazonClientOptions {
   now?: () => number;
 }
 
-const RESOURCES = ["itemInfo.title", "images.primary.medium", "offersV2.listings.price"];
+const RESOURCES = [
+  "itemInfo.title",
+  "itemInfo.byLineInfo",
+  "itemInfo.features",
+  "itemInfo.productInfo",
+  "images.primary.large",
+  "offersV2.listings.price",
+  "offersV2.listings.availability",
+  "offersV2.listings.loyaltyPoints",
+  "offersV2.listings.merchantInfo",
+];
 
 const defaultSleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v : null);
@@ -34,24 +44,46 @@ const num = (v: unknown): number | null => (typeof v === "number" && Number.isFi
 interface RawItem {
   asin?: string;
   detailPageURL?: string;
-  images?: { primary?: { medium?: { url?: string } } };
-  itemInfo?: { title?: { displayValue?: string } };
-  offersV2?: { listings?: { price?: { money?: { amount?: number; displayAmount?: string } } }[] };
+  images?: { primary?: { large?: { url?: string }; medium?: { url?: string } } };
+  itemInfo?: {
+    title?: { displayValue?: string };
+    byLineInfo?: { brand?: { displayValue?: string }; manufacturer?: { displayValue?: string } };
+    features?: { displayValues?: string[] };
+    productInfo?: { color?: { displayValue?: string } };
+  };
+  offersV2?: {
+    listings?: {
+      price?: { money?: { amount?: number; displayAmount?: string } };
+      availability?: { type?: string; message?: string };
+      loyaltyPoints?: { points?: number };
+      merchantInfo?: { name?: string };
+    }[];
+  };
 }
 
 export function normalizeItem(raw: RawItem): AmazonProduct | null {
   const asin = str(raw.asin);
   const name = str(raw.itemInfo?.title?.displayValue);
   if (!asin || !name) return null;
-  const money = raw.offersV2?.listings?.[0]?.price?.money;
+  const listing = raw.offersV2?.listings?.[0];
+  const money = listing?.price?.money;
+  const points = num(listing?.loyaltyPoints?.points);
+  const by = raw.itemInfo?.byLineInfo;
   return {
     source: "amazon",
     asin,
     name,
     detailPageUrl: isTrustedAmazonUrl(str(raw.detailPageURL)) ? str(raw.detailPageURL) : null,
-    imageUrl: str(raw.images?.primary?.medium?.url),
+    imageUrl: str(raw.images?.primary?.large?.url) ?? str(raw.images?.primary?.medium?.url),
     price: num(money?.amount),
     priceDisplay: str(money?.displayAmount),
+    brand: str(by?.brand?.displayValue) ?? str(by?.manufacturer?.displayValue),
+    stockType: str(listing?.availability?.type),
+    stockMessage: str(listing?.availability?.message),
+    points: points !== null && points > 0 ? points : null,
+    seller: str(listing?.merchantInfo?.name),
+    features: (raw.itemInfo?.features?.displayValues ?? []).filter((f): f is string => typeof f === "string" && f.trim() !== "").slice(0, 6),
+    color: str(raw.itemInfo?.productInfo?.color?.displayValue),
   };
 }
 

@@ -5,7 +5,7 @@ import { getAmazonItems, normalizeItem, resetAmazonClientState, searchAmazon } f
 const env = { AMAZON_CREATORS_CREDENTIAL_ID: "id", AMAZON_CREATORS_CREDENTIAL_SECRET: "secret" };
 const sleep = async () => {};
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status });
-const item = { asin: "B000000001", detailPageURL: "https://www.amazon.co.jp/dp/B000000001?tag=sokunobank-22", itemInfo: { title: { displayValue: "テスト商品" } }, images: { primary: { medium: { url: "https://m.media-amazon.com/x.jpg" } } }, offersV2: { listings: [{ price: { money: { amount: 1200, displayAmount: "¥1,200" } } }] } };
+const item = { asin: "B000000001", detailPageURL: "https://www.amazon.co.jp/dp/B000000001?tag=sokunobank-22", itemInfo: { title: { displayValue: "テスト商品" } }, images: { primary: { large: { url: "https://m.media-amazon.com/x.jpg" } } }, offersV2: { listings: [{ price: { money: { amount: 1200, displayAmount: "¥1,200" } }, availability: { type: "IN_STOCK", message: "在庫あり。" }, loyaltyPoints: { points: 12 }, merchantInfo: { name: "Amazon.co.jp" } }] } };
 
 beforeEach(() => resetAmazonClientState());
 
@@ -33,6 +33,11 @@ describe("amazon client", () => {
     resetAmazonClientState();
     const g = vi.fn(async (url: string) => (String(url).includes("/auth/") ? json({ access_token: "t" }) : json({}, 403)));
     await expect(searchAmazon(env, "a", { fetchImpl: g as any, sleep })).rejects.toMatchObject({ kind: "forbidden" });
+  });
+  it("ブランド・在庫・ポイント・特徴を正規化する", () => {
+    const p = normalizeItem({ ...item, itemInfo: { title: { displayValue: "t" }, byLineInfo: { brand: { displayValue: "工進" } }, features: { displayValues: ["a", " ", "b"] }, productInfo: { color: { displayValue: "黒" } } } })!;
+    expect(p).toMatchObject({ brand: "工進", stockType: "IN_STOCK", stockMessage: "在庫あり。", points: 12, seller: "Amazon.co.jp", features: ["a", "b"], color: "黒", imageUrl: "https://m.media-amazon.com/x.jpg" });
+    expect(normalizeItem({ ...item, offersV2: { listings: [{ loyaltyPoints: { points: 0 } }] } })!.points).toBeNull();
   });
   it("外部ドメインのURLは採用しない", () => {
     expect(normalizeItem({ ...item, detailPageURL: "https://evil.example/x" })!.detailPageUrl).toBeNull();
