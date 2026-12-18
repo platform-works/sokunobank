@@ -109,6 +109,28 @@ const pageJsonLd = {
 
     <AmazonSearchSection slug={c.slug} lead="上のAmazon商品のほかに、関連する用品もAmazonの検索結果ページから確認できます。" />
 
+    {
+      c.popularBrands && c.popularBrands.length > 0 && (
+        <FoldSection label="ブランドから探す">
+          <PickupBrandSection brands={c.popularBrands} slug={c.slug} />
+        </FoldSection>
+      )
+    }
+
+    {
+      c.seoSections.map((section) => (
+        <section class="seo-section">
+          <h2>{section.heading}</h2>
+          {section.body.map((paragraph) => (
+            <p>{paragraph}</p>
+          ))}
+        </section>
+      ))
+    }
+
+    <FaqSection items={c.faq} />
+
+    {/* Yahoo!ショッピングのブロックは最下部(2026-12-18、ユーザー指示) */}
     <section class="yahoo-block" id="yahoo-block" aria-labelledby="yahoo-block-heading">
       <h2 id="yahoo-block-heading" class="products-heading">Yahoo!ショッピングで探す</h2>
       <p class="intro">{c.deliveryNote}</p>
@@ -148,27 +170,6 @@ const pageJsonLd = {
         <Disclaimer text={c.deliveryNote} />
       </section>
     </section>
-
-    {
-      c.popularBrands && c.popularBrands.length > 0 && (
-        <FoldSection label="ブランドから探す">
-          <PickupBrandSection brands={c.popularBrands} slug={c.slug} />
-        </FoldSection>
-      )
-    }
-
-    {
-      c.seoSections.map((section) => (
-        <section class="seo-section">
-          <h2>{section.heading}</h2>
-          {section.body.map((paragraph) => (
-            <p>{paragraph}</p>
-          ))}
-        </section>
-      ))
-    }
-
-    <FaqSection items={c.faq} />
   </div>
 
   {/* 画面に追随するYahoo!のオーバーレイバナー(mobileOverlayHtml)は、発電機ページと同じくこのページでは出さない */}

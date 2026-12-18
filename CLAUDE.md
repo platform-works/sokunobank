@@ -91,8 +91,9 @@ Yahoo!ショッピング(Yahoo!デベロッパーAPI)・ValueCommerceなど、AP
     2. ヒーロー(Yahoo!バナーなし)→「発電機の選び方」(`HowToChoose.astro`)
     3. 折りたたみ3つ:容量計算(`CapacityCalculator.astro`)→発電機とポータブル電源の違い(比較表)→消費電力の目安。容量計算のボタンは下のAmazonポータブル電源一覧へ移動し、Wh条件つきの検索は通常の検索リンク
     4. Amazonの商品枠(`AmazonMainSection.astro`)→「Amazonでも探す」(`AmazonSearchSection.astro`)
-    5. 「Yahoo!ショッピングで探す」ブロック(`#yahoo-block`):ValueCommerceのPCバナー(追随しない)→STEP選択→急ぎの商品→絞り込み・一覧
-    6. ブランド・出力・用途別の折りたたみ → 解説 → 安全情報 → FAQ → 楽天クレジット
+    5. ブランド・出力・用途別の折りたたみ → 解説 → 安全情報 → FAQ
+    6. 「Yahoo!ショッピングで探す」ブロック(`#yahoo-block`、**最下部**):ValueCommerceのPCバナー(追随しない)→STEP選択→急ぎの商品→絞り込み・一覧
+    7. 楽天クレジット
   - Amazon APIを呼ぶ箇所は上の1・4。検索の項目は4つ(generator・power-station・extension-cord・fuel-can)で、サーバー側キャッシュを共有する。呼び出し箇所や項目を増やすときは、呼び出し上限を確認する
   - 画面に追随するYahoo!ショッピングのオーバーレイバナー(`mobileOverlayHtml`)は、このページでは出さない(2026-12-18、ユーザー指示)。下の「PCバナー+スマホ用を必ず設定する」の例外。他のカテゴリーは変えない
   - Amazonの商品は発電機・ポータブル電源が各6件。大きな画像・ブランド・価格・在庫・ポイント・販売元を表示し、商品の特徴は`<details>`で普段は閉じる。特徴の文章はAmazon掲載情報のまま出し、加工・要約しない。レビューと納期はAPIで取得できないため表示しない
@@ -101,14 +102,14 @@ Yahoo!ショッピング(Yahoo!デベロッパーAPI)・ValueCommerceなど、AP
   - APIのURLは末尾スラッシュ必須(`/api/amazon/search/?item=…`)。APIルートは`astro dev`では動かないため、`npm run build`後に`wrangler dev`で確認する
   - 同じページにYahoo!の一覧があるため、Amazon規約(他社商品の宣伝にAmazonの情報を使わない)上のリスクは残る(ユーザーに説明済みで、下段に残す判断)
 - **例外:PCモニターページ(`/categories/monitor/`)もAmazonがメイン**(2026-12-18、ユーザー指示「発電機と同様にアマゾン主体で」)。Amazonの表示・取得のルール(画像はAPIのURLを直接参照、特徴は`<details>`、操作のたびにAPIを呼ばない、追随バナーを出さない)は上の発電機ページと同じ
-  - 構成(上から順):Amazon常設リンク(PCモニター・モバイルモニター・トップ)→ヒーロー(Yahoo!バナーなし)→選び方3点(`monitor/HowToChoose.astro`)→解像度の区分・用途別の折りたたみ→Amazonの商品枠(PCモニター・モバイルモニター各6件)→「Amazonでも探す」(PCモニター・モニターアーム・ケーブル)→「Yahoo!ショッピングで探す」ブロック(注意書き・追随しないPCバナー・STEP選択・急ぎの商品・一覧)→ブランド→解説→FAQ
+  - 構成(上から順):Amazon常設リンク(PCモニター・モバイルモニター・トップ)→ヒーロー(Yahoo!バナーなし)→選び方3点(`monitor/HowToChoose.astro`)→解像度の区分・用途別の折りたたみ→Amazonの商品枠(PCモニター・モバイルモニター各6件)→「Amazonでも探す」(PCモニター・モニターアーム・ケーブル)→ブランド→解説→FAQ→「Yahoo!ショッピングで探す」ブロック(注意書き・追随しないPCバナー・STEP選択・急ぎの商品・一覧)
   - Amazon部品(`AmazonTopLink`・`AmazonMainSection`・`AmazonSearchSection`)は発電機と共用。ページごとの商品グループは `src/lib/amazon/pages.ts`、検索語は `keywords.ts`。検索の項目はモニター側が4つで、サイト全体では8つ
-- **例外:オフィスチェアページ(`/categories/office-chair/`)もAmazon主体**(2026-12-18、ユーザー指示。専用ページ`src/pages/categories/office-chair/index.astro`。共通テンプレート`CommerceCategoryPage.astro`は使わない)。表示・取得のルールは発電機ページと同じ。上から:Amazon常設リンク→ヒーロー→選び方(`office-chair/HowToChoose.astro`)→Amazonの商品枠(オフィスチェア・エルゴノミクスチェア各6件)→「Amazonでも探す」(チェア・チェアマット・フットレスト)→Yahoo!ブロック(PCバナー・絞り込み・一覧)→ブランド→解説→FAQ。追随バナー`mobileOverlayHtml`は出さない。title・meta・h1は変更していない
-- **会議用プロジェクター(`/categories/projector/`)もAmazon主体**(2026-12-18、ユーザー指示。専用ページ`src/pages/categories/projector/index.astro`。共通テンプレート`CommerceCategoryPage.astro`は使わない)。上から:Amazon常設リンク→ヒーロー→選び方→Amazonの商品枠(ビジネス・モバイル各6件)→「Amazonでも探す」→Yahoo!ブロック(PCバナー・絞り込み・一覧)→ブランド→解説→FAQ。追随バナー`mobileOverlayHtml`は出さない。title・meta・h1は変更していない
-- **テレビ・炊飯器・プリンター・シュレッダー・ホワイトボード・オフィスデスク・胡蝶蘭もAmazon主体**(2026-12-18、ユーザー指示。これで公開中の11カテゴリーすべて)。上から:Amazon常設リンク→ヒーロー→選び方→Amazonの商品枠(2グループ各6件)→「Amazonでも探す」(3件)→Yahoo!ブロック→ブランド・解説・FAQ。追随バナーは出さない。title・meta・h1は変更していない
+- **例外:オフィスチェアページ(`/categories/office-chair/`)もAmazon主体**(2026-12-18、ユーザー指示。専用ページ`src/pages/categories/office-chair/index.astro`。共通テンプレート`CommerceCategoryPage.astro`は使わない)。表示・取得のルールは発電機ページと同じ。上から:Amazon常設リンク→ヒーロー→選び方(`office-chair/HowToChoose.astro`)→Amazonの商品枠(オフィスチェア・エルゴノミクスチェア各6件)→「Amazonでも探す」(チェア・チェアマット・フットレスト)→ブランド→解説→FAQ→Yahoo!ブロック(PCバナー・絞り込み・一覧)。追随バナー`mobileOverlayHtml`は出さない。title・meta・h1は変更していない
+- **会議用プロジェクター(`/categories/projector/`)もAmazon主体**(2026-12-18、ユーザー指示。専用ページ`src/pages/categories/projector/index.astro`。共通テンプレート`CommerceCategoryPage.astro`は使わない)。上から:Amazon常設リンク→ヒーロー→選び方→Amazonの商品枠(ビジネス・モバイル各6件)→「Amazonでも探す」→ブランド→解説→FAQ→Yahoo!ブロック(PCバナー・絞り込み・一覧)。追随バナー`mobileOverlayHtml`は出さない。title・meta・h1は変更していない
+- **テレビ・炊飯器・プリンター・シュレッダー・ホワイトボード・オフィスデスク・胡蝶蘭もAmazon主体**(2026-12-18、ユーザー指示。これで公開中の11カテゴリーすべて)。上から:Amazon常設リンク→ヒーロー→選び方→Amazonの商品枠(2グループ各6件)→「Amazonでも探す」(3件)→ブランド・解説・FAQ→Yahoo!ブロック。追随バナーは出さない。title・meta・h1は変更していない
   - プリンター・シュレッダー・ホワイトボード・オフィスデスク・胡蝶蘭は `src/components/commerce/AmazonLedCategoryPage.astro` を共用(新しい汎用カテゴリーもこれを使う)。テレビ・炊飯器は専用ページに `AmazonLead.astro` を組み込み
   - 追加するときは `src/lib/amazon/` の `pages.ts`(商品枠)・`keywords.ts`(検索語)・`howto.ts`(選び方)と、`AmazonSearchSection.astro` の項目を足す
-- **全11カテゴリー共通:ページ上部はAmazon、下段はYahoo!ショッピング**(2026-12-18、ユーザー指示)。境目は各ページの `#yahoo-block`(「Yahoo!ショッピングで探す」)
+- **全11カテゴリー共通:ページ上部はAmazon、Yahoo!ショッピングは最下部**(2026-12-18、ユーザー指示)。`#yahoo-block`(「Yahoo!ショッピングで探す」)は、ブランド・解説・FAQより後に置く
   - `#yahoo-block`より上には、Yahoo!の商品・検索結果・Yahoo!向けのリンクやボタンを置かない。用途別リンクや容量別ボタンなどの外部リンクは、Amazonの検索リンク(`tag=sokunobank-22`、`rel="sponsored noopener"`、PR表記つき)にする。「以上・以下」はAmazonの検索では絞れないので、「〜をAmazonで検索」と書く
   - 下段のYahoo!一覧にだけ当てはまる説明(商品名の表記での絞り込みなど)は、「Yahoo!の一覧では」と書き添える。ブランドカード・出力別・用途別などの**検索リンクは、ページのどこに置く場合もAmazonにする**(2026-12-18、ユーザー指示「変えられる箇所はすべて」)。Yahoo!のまま残すのは、Yahoo!の商品カード(個別商品へのリンク)、ValueCommerceのバナー(タグ改変禁止)、テレビの診断・検索の結果
   - ブランドカード(`PickupBrandSection.astro`)の検索語は `src/lib/amazon/brands.ts`。画像はAPIのURLを画面に近づいたときだけ取得し、ブランド名が一致する商品がなければ線画アイコン。Yahoo!の商品画像はAmazonリンクと組み合わせない。新しいブランドを足すときは `brands.ts` にも足す

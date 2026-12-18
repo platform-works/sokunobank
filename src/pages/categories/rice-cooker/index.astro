@@ -107,6 +107,33 @@ const pageJsonLd = {
 
     <AmazonLead slug="rice-cooker" />
 
+    {
+      c.seoSections.map((section) => (
+        <section class="seo-section">
+          <h2>{section.heading}</h2>
+          {section.body.map((paragraph) => (
+            <p>{paragraph}</p>
+          ))}
+        </section>
+      ))
+    }
+
+    <section class="seo-section sources">
+      <h2>出典</h2>
+      <ul>
+        {
+          sources.map((s) => (
+            <li>
+              {s.org}「<a href={s.url} target="_blank" rel="noopener">{s.title}</a>」
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <FaqSection items={c.faq} />
+
+    {/* Yahoo!ショッピングのブロックは最下部(2026-12-18、ユーザー指示) */}
     <section class="yahoo-block" id="yahoo-block" aria-labelledby="yahoo-block-heading">
       <h2 id="yahoo-block-heading">Yahoo!ショッピングで探す</h2>
       {
@@ -146,32 +173,6 @@ const pageJsonLd = {
     </section>
 
     </section>
-
-    {
-      c.seoSections.map((section) => (
-        <section class="seo-section">
-          <h2>{section.heading}</h2>
-          {section.body.map((paragraph) => (
-            <p>{paragraph}</p>
-          ))}
-        </section>
-      ))
-    }
-
-    <section class="seo-section sources">
-      <h2>出典</h2>
-      <ul>
-        {
-          sources.map((s) => (
-            <li>
-              {s.org}「<a href={s.url} target="_blank" rel="noopener">{s.title}</a>」
-            </li>
-          ))
-        }
-      </ul>
-    </section>
-
-    <FaqSection items={c.faq} />
   </div>
 
 </Layout>

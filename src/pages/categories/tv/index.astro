@@ -55,6 +55,11 @@ const pageJsonLd = {
 
     <AmazonLead slug="tv" />
 
+    <TvContent />
+
+    <FaqSection items={c.faq} />
+
+    {/* Yahoo!ショッピングのブロックは最下部(2026-12-18、ユーザー指示) */}
     <section class="yahoo-block" id="yahoo-block" aria-labelledby="yahoo-block-heading">
       <h2 id="yahoo-block-heading">Yahoo!ショッピングで探す</h2>
       {
@@ -69,11 +74,7 @@ const pageJsonLd = {
       <TvConcierge apiPath={c.apiPath} />
     </section>
 
-    <TvContent />
-
     <Disclaimer text={c.deliveryNote} />
-
-    <FaqSection items={c.faq} />
   </div>
 
 </Layout>

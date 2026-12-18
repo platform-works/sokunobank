@@ -35,27 +35,6 @@ const slug = c.slug as AmazonPageSlug;
 
     <AmazonLead slug={slug} />
 
-    <section class="yahoo-block" id="yahoo-block" aria-labelledby="yahoo-block-heading">
-      <h2 id="yahoo-block-heading">Yahoo!ショッピングで探す</h2>
-      <p class="intro">{c.deliveryNote}</p>
-      {
-        c.ads?.pcBannerHtml && (
-          <div class="yahoo-ad">
-            <span class="yahoo-ad-label">PR</span>
-            <div set:html={c.ads.pcBannerHtml} />
-          </div>
-        )
-      }
-
-      <CommerceFilterPanel slug={c.slug} sortOptions={c.sortOptions} />
-
-      <p class="intro">{c.intro}</p>
-
-      <ProductGrid slug={c.slug} apiPath={c.apiPath} />
-
-      <Disclaimer text={c.deliveryNote} />
-    </section>
-
     {c.popularBrands && c.popularBrands.length > 0 && <PickupBrandSection brands={c.popularBrands} slug={c.slug} />}
 
     {
@@ -98,6 +77,28 @@ const slug = c.slug as AmazonPageSlug;
     }
 
     <FaqSection items={c.faq} />
+
+    {/* Yahoo!ショッピングのブロックは最下部(2026-12-18、ユーザー指示) */}
+    <section class="yahoo-block" id="yahoo-block" aria-labelledby="yahoo-block-heading">
+      <h2 id="yahoo-block-heading">Yahoo!ショッピングで探す</h2>
+      <p class="intro">{c.deliveryNote}</p>
+      {
+        c.ads?.pcBannerHtml && (
+          <div class="yahoo-ad">
+            <span class="yahoo-ad-label">PR</span>
+            <div set:html={c.ads.pcBannerHtml} />
+          </div>
+        )
+      }
+
+      <CommerceFilterPanel slug={c.slug} sortOptions={c.sortOptions} />
+
+      <p class="intro">{c.intro}</p>
+
+      <ProductGrid slug={c.slug} apiPath={c.apiPath} />
+
+      <Disclaimer text={c.deliveryNote} />
+    </section>
   </div>
 </Layout>
 

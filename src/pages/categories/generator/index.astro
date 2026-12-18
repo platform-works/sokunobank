@@ -96,6 +96,38 @@ const pageJsonLd = {
 
     <AmazonSearchSection lead="上のAmazon商品のほかに、関連する用品もAmazonの検索結果ページから確認できます。" />
 
+    {
+      c.popularBrands && c.popularBrands.length > 0 && (
+        <FoldSection label="ブランドから探す">
+          <PickupBrandSection brands={c.popularBrands} slug={c.slug} />
+        </FoldSection>
+      )
+    }
+
+    <FoldSection label="何W必要?出力から選ぶ">
+      <PowerGuideSection />
+    </FoldSection>
+
+    <FoldSection label="用途別に選ぶ(防災・家庭・工事・キャンプ・車中泊)">
+      <UsageCards />
+    </FoldSection>
+
+    {
+      c.seoSections.map((section) => (
+        <section class="seo-section">
+          <h2>{section.heading}</h2>
+          {section.body.map((paragraph) => (
+            <p>{paragraph}</p>
+          ))}
+        </section>
+      ))
+    }
+
+    <SafetyNotice />
+
+    <FaqSection items={c.faq} />
+
+    {/* Yahoo!ショッピングのブロックは最下部(2026-12-18、ユーザー指示) */}
     <section class="yahoo-block" id="yahoo-block" aria-labelledby="yahoo-block-heading">
       <h2 id="yahoo-block-heading" class="products-heading">Yahoo!ショッピングで探す</h2>
       {
@@ -132,37 +164,6 @@ const pageJsonLd = {
         <Disclaimer text={c.deliveryNote} />
       </section>
     </section>
-
-    {
-      c.popularBrands && c.popularBrands.length > 0 && (
-        <FoldSection label="ブランドから探す">
-          <PickupBrandSection brands={c.popularBrands} slug={c.slug} />
-        </FoldSection>
-      )
-    }
-
-    <FoldSection label="何W必要?出力から選ぶ">
-      <PowerGuideSection />
-    </FoldSection>
-
-    <FoldSection label="用途別に選ぶ(防災・家庭・工事・キャンプ・車中泊)">
-      <UsageCards />
-    </FoldSection>
-
-    {
-      c.seoSections.map((section) => (
-        <section class="seo-section">
-          <h2>{section.heading}</h2>
-          {section.body.map((paragraph) => (
-            <p>{paragraph}</p>
-          ))}
-        </section>
-      ))
-    }
-
-    <SafetyNotice />
-
-    <FaqSection items={c.faq} />
 
     <RakutenCredit />
   </div>
