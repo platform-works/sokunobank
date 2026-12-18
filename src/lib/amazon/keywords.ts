@@ -11,4 +11,14 @@ export const AMAZON_SEARCH_ITEMS: Record<string, string> = {
   "mobile-monitor": "モバイルモニター",
   "monitor-arm": "モニターアーム",
   "video-cable": "DisplayPort ケーブル",
+  // 会議用プロジェクターページ(2026-12-18、ユーザー指示でAmazon主体に)
+  projector: "ビジネスプロジェクター",
+  "mobile-projector": "モバイルプロジェクター",
+  "projector-screen": "プロジェクタースクリーン",
+  "hdmi-cable": "HDMIケーブル",
+  // オフィスチェアページ(2026-12-18、ユーザー指示でAmazon主体に)
+  "office-chair": "オフィスチェア",
+  "ergonomic-chair": "エルゴノミクスチェア",
+  "chair-mat": "チェアマット",
+  footrest: "フットレスト デスク下",
 };

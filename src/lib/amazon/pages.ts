@@ -1,4 +1,4 @@
-// Amazon主体のページ(発電機・PCモニター)の表示設定。検索語は keywords.ts の許可リストと共通。
+// Amazon主体のページ(発電機・PCモニター・オフィスチェア)の表示設定。検索語は keywords.ts の許可リストと共通。
 import { AMAZON_TAG } from "../commerce/amazonLink";
 import { AMAZON_SEARCH_ITEMS } from "./keywords";
 
@@ -18,6 +18,20 @@ export const AMAZON_PAGES = {
     groups: [
       { id: "monitor", title: "PCモニター" },
       { id: "mobile-monitor", title: "モバイルモニター" },
+    ],
+  },
+  "office-chair": {
+    name: "オフィスチェア",
+    groups: [
+      { id: "office-chair", title: "オフィスチェア" },
+      { id: "ergonomic-chair", title: "エルゴノミクスチェア" },
+    ],
+  },
+  projector: {
+    name: "会議用プロジェクター",
+    groups: [
+      { id: "projector", title: "ビジネスプロジェクター" },
+      { id: "mobile-projector", title: "モバイルプロジェクター" },
     ],
   },
 } as const;

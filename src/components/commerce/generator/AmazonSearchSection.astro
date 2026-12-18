@@ -66,7 +66,57 @@ const monitorItems = [
   },
 ];
 
-const items = slug === "monitor" ? monitorItems : generatorItems;
+// オフィスチェアページ用(2026-12-18)。注意書きは確認先を示すだけにし、効果・性能は書かない。
+const officeChairItems = [
+  {
+    id: "office-chair",
+    icon: "chair",
+    name: "オフィスチェア",
+    note: "座面の高さの調整範囲・耐荷重・キャスターの種類は、商品ページの仕様欄で確認してください。",
+    keyword: "オフィスチェア",
+  },
+  {
+    id: "chair-mat",
+    icon: "mat",
+    name: "チェアマット",
+    note: "キャスターと床の間に敷くマット。大きさと、対応する床材を商品ページで確認してください。",
+    keyword: "チェアマット",
+  },
+  {
+    id: "footrest",
+    icon: "footrest",
+    name: "フットレスト",
+    note: "机の下に置く足置き。高さと大きさが、机の下の空間に合うかを確認してください。",
+    keyword: "フットレスト デスク下",
+  },
+];
+
+// 会議用プロジェクターページ用(2026-12-18)。注意書きは確認先を示すだけにし、Amazon側の仕様・価格には触れない。
+const projectorItems = [
+  {
+    id: "projector",
+    icon: "projector",
+    name: "ビジネスプロジェクター",
+    note: "明るさ・解像度・接続端子は、商品ページの仕様欄で確認してください。",
+    keyword: "ビジネスプロジェクター",
+  },
+  {
+    id: "projector-screen",
+    icon: "monitor",
+    name: "プロジェクタースクリーン",
+    note: "画面サイズと設置方法が、会議室の広さに合うかを商品ページで確認してください。",
+    keyword: "プロジェクタースクリーン",
+  },
+  {
+    id: "hdmi-cable",
+    icon: "plug",
+    name: "HDMIケーブル",
+    note: "パソコンとプロジェクターをつなぐケーブル。両方の機器の端子の種類と、必要な長さを確認して選びます。",
+    keyword: "HDMIケーブル",
+  },
+];
+
+const items = slug === "projector" ? projectorItems : slug === "office-chair" ? officeChairItems : slug === "monitor" ? monitorItems : generatorItems;
 ---
 
 <section class="amazon-section" id="amazon-search" data-category={slug}>
@@ -111,10 +161,32 @@ const items = slug === "monitor" ? monitorItems : generatorItems;
                   <path d="M9 20h6M12 16v4" />
                 </>
               )}
+              {item.icon === "projector" && (
+                <>
+                  <rect x="3" y="8" width="18" height="9" rx="1.5" />
+                  <circle cx="15" cy="12.5" r="2.5" />
+                  <path d="M6 17v2M18 17v2M6 11h3" />
+                </>
+              )}
               {item.icon === "arm" && (
                 <>
                   <path d="M5 21h6M8 21V10l7-5" />
                   <rect x="14" y="3" width="7" height="5" rx="1" />
+                </>
+              )}
+              {item.icon === "chair" && (
+                <>
+                  <path d="M7 4h10v8H7zM6 15h12M12 15v5M8 21l4-1 4 1" />
+                </>
+              )}
+              {item.icon === "mat" && (
+                <>
+                  <path d="M6 6h12l3 12H3L6 6z" />
+                </>
+              )}
+              {item.icon === "footrest" && (
+                <>
+                  <path d="M4 10l16-3v4L4 14v-4zM6 14v5M18 11v8" />
                 </>
               )}
               {item.icon === "can" && (

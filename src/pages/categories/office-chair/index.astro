@@ -1,6 +1,87 @@
 ---
-import CommerceCategoryPage from "../../../components/commerce/CommerceCategoryPage.astro";
-import { officeChairConfig } from "../../../lib/commerce/categories/officeChair.config";
+// オフィスチェアページ(2026-12-18、ユーザー指示でAmazon主体に)。並びは発電機・PCモニターページと同じ。
+// 共通テンプレート(CommerceCategoryPage.astro)は他カテゴリーが使うため変更せず、このページだけ専用の構成にしている。
+// Yahoo!の商品取得・絞り込み・ブランドの部品と、title・h1・meta・FAQ等の文言は設定ファイルのまま使う。
+import Layout from "../../../layouts/Layout.astro";
+import Breadcrumbs from "../../../components/Breadcrumbs.astro";
+import Disclaimer from "../../../components/Disclaimer.astro";
+import FaqSection from "../../../components/FaqSection.astro";
+import CommerceFilterPanel from "../../../components/commerce/CommerceFilterPanel.astro";
+import ProductGrid from "../../../components/commerce/ProductGrid.astro";
+import PickupBrandSection from "../../../components/commerce/PickupBrandSection.astro";
+import AmazonTopLink from "../../../components/commerce/generator/AmazonTopLink.astro";
+import AmazonMainSection from "../../../components/commerce/generator/AmazonMainSection.astro";
+import AmazonSearchSection from "../../../components/commerce/generator/AmazonSearchSection.astro";
+import HowToChoose from "../../../components/commerce/office-chair/HowToChoose.astro";
+import { officeChairConfig as c } from "../../../lib/commerce/categories/officeChair.config";
 ---
 
-<CommerceCategoryPage config={officeChairConfig} />
+<Layout title={c.pageTitle} description={c.metaDescription}>
+  <Breadcrumbs items={[{ label: "ホーム", href: "/" }, { label: "カテゴリー一覧", href: "/categories/" }, { label: c.name }]} />
+
+  <div class="container">
+    <AmazonTopLink slug="office-chair" />
+
+    <section class="chair-hero">
+      <h1>{c.h1}</h1>
+      <p class="subheadline">急な増員や在宅勤務の環境整備に。Amazonの商品と、お届け先で絞り込めるYahoo!ショッピングの商品からオフィスチェアを探せます。</p>
+      <p class="delivery-note">価格・在庫・配送日は変動します。購入前に各商品ページで最新の情報をご確認ください。</p>
+    </section>
+
+    <HowToChoose />
+
+    <AmazonMainSection slug="office-chair" />
+
+    <AmazonSearchSection slug={c.slug} lead="上のAmazon商品のほかに、関連する用品もAmazonの検索結果ページから確認できます。" />
+
+    <section class="yahoo-block" id="yahoo-block" aria-labelledby="yahoo-block-heading">
+      <h2 id="yahoo-block-heading">Yahoo!ショッピングで探す</h2>
+      <p class="intro">{c.deliveryNote}</p>
+      {
+        c.ads?.pcBannerHtml && (
+          <div class="yahoo-ad">
+            <span class="yahoo-ad-label">PR</span>
+            <div set:html={c.ads.pcBannerHtml} />
+          </div>
+        )
+      }
+
+      <CommerceFilterPanel slug={c.slug} sortOptions={c.sortOptions} />
+
+      <p class="intro">{c.intro}</p>
+
+      <ProductGrid slug={c.slug} apiPath={c.apiPath} />
+
+      <Disclaimer text={c.deliveryNote} />
+    </section>
+
+    {c.popularBrands && c.popularBrands.length > 0 && <PickupBrandSection brands={c.popularBrands} slug={c.slug} />}
+
+    {
+      c.seoSections.map((section) => (
+        <section class="seo-section">
+          <h2>{section.heading}</h2>
+          {section.body.map((paragraph) => (
+            <p>{paragraph}</p>
+          ))}
+        </section>
+      ))
+    }
+
+    <FaqSection items={c.faq} />
+  </div>
+
+  {/* 画面に追随するYahoo!のオーバーレイバナー(mobileOverlayHtml)は、発電機・PCモニターと同じくこのページでは出さない */}
+</Layout>
+
+<style>
+  .chair-hero { margin-top: 1.5rem; }
+  .chair-hero h1 { margin-bottom: 0.6rem; }
+  .subheadline { font-size: 1.02rem; margin: 0 0 0.4rem; }
+  .delivery-note { font-size: 0.82rem; color: var(--color-text-muted); margin: 0; }
+  .yahoo-block { margin: 2.5rem 0 0; }
+  .yahoo-ad { margin: 0.5rem 0 1rem; }
+  .yahoo-ad-label { display: inline-block; font-size: 0.68rem; font-weight: 700; color: var(--color-text-muted); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 0 0.35rem; margin-bottom: 0.25rem; }
+  .intro { font-size: 0.88rem; color: var(--color-text-muted); margin: 0.5rem 0 1rem; }
+  .seo-section { margin-block: 2.25rem; }
+</style>
