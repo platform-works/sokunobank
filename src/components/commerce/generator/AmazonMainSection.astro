@@ -77,15 +77,17 @@ const sections = [
           if (p.points) chips.appendChild(el("span", "am-chip am-chip-pt", p.points.toLocaleString("ja-JP") + "ポイント"));
           if (chips.children.length) a.appendChild(chips);
           if (p.seller) a.appendChild(el("span", "am-seller", "販売元: " + p.seller));
+          var detailsEl = null;
           if (p.features && p.features.length) {
-            var box = el("span", "am-features");
-            box.appendChild(el("span", "am-features-title", "商品の特徴(Amazon掲載情報)"));
+            detailsEl = document.createElement("details");
+            detailsEl.className = "am-features";
+            var sum = document.createElement("summary"); sum.textContent = "商品の特徴を見る(Amazon掲載情報)"; detailsEl.appendChild(sum);
             var ul = document.createElement("ul");
             p.features.slice(0, 5).forEach(function (f) { var fi = document.createElement("li"); fi.textContent = f; ul.appendChild(fi); });
-            box.appendChild(ul); a.appendChild(box);
+            detailsEl.appendChild(ul);
           }
           a.appendChild(el("span", "am-go", "Amazonで詳細を見る →"));
-          li.appendChild(a); list.appendChild(li); total++;
+          li.appendChild(a); if (detailsEl) li.appendChild(detailsEl); list.appendChild(li); total++;
         });
         if (list.children.length) document.querySelector('[data-am-group="' + ids[i] + '"]').hidden = false;
       });
@@ -115,9 +117,9 @@ const sections = [
   .am-lead, .am-status, .am-note { color: var(--color-text-muted); font-size: 0.88rem; }
   .am-group { margin: 1.25rem 0; }
   .am-group h3 { margin: 0 0 0.6rem; }
-  .am-list { list-style: none; margin: 0 0 0.75rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
-  .am-list li { border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 1rem; background: var(--color-bg); }
-  .am-list :global(a) { display: flex; flex-direction: column; gap: 0.5rem; height: 100%; color: inherit; text-decoration: none; }
+  .am-list { list-style: none; margin: 0 0 0.75rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); align-items: start; gap: 1rem; }
+  .am-list li { border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 1rem; background: var(--color-bg);  display: flex; flex-direction: column; gap: 0.5rem; }
+  .am-list :global(a) { display: flex; flex-direction: column; gap: 0.5rem; flex: 1; color: inherit; text-decoration: none; }
   .am-list :global(.am-img) { display: block; background: #fff; border-radius: var(--radius-md); }
   .am-list :global(img) { display: block; margin: 0 auto; width: 100%; max-width: 300px; height: auto; aspect-ratio: 1; object-fit: contain; }
   .am-list :global(.am-brand) { font-size: 0.78rem; font-weight: 700; color: var(--color-text-muted); letter-spacing: 0.02em; }
@@ -128,9 +130,9 @@ const sections = [
   .am-list :global(.am-chip-ok) { background: var(--color-accent-soft); color: var(--color-accent-dark); border-color: transparent; font-weight: 700; }
   .am-list :global(.am-chip-pt) { color: var(--color-text); }
   .am-list :global(.am-seller) { font-size: 0.78rem; color: var(--color-text-muted); }
-  .am-list :global(.am-features) { display: block; font-size: 0.84rem; border-top: 1px solid var(--color-border); padding-top: 0.5rem; }
-  .am-list :global(.am-features-title) { display: block; font-size: 0.76rem; font-weight: 700; color: var(--color-text-muted); margin-bottom: 0.25rem; }
+  .am-list :global(.am-features) { font-size: 0.84rem; border-top: 1px solid var(--color-border); padding-top: 0.5rem; }
+  .am-list :global(.am-features summary) { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 700; font-size: 0.84rem; color: var(--color-accent-dark); }
   .am-list :global(.am-features ul) { margin: 0; padding-left: 1.1rem; }
-  .am-list :global(.am-features li) { border: 0; padding: 0; margin: 0 0 0.2rem; background: none; }
+  .am-list :global(.am-features li) { display: list-item; border: 0; padding: 0; margin: 0 0 0.2rem; background: none; }
   .am-list :global(.am-go) { margin-top: auto; padding-top: 0.5rem; color: var(--color-accent-dark); font-weight: 700; font-size: 0.88rem; }
 </style>
