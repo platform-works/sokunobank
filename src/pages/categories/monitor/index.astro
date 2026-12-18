@@ -21,9 +21,11 @@ import HowToChoose from "../../../components/commerce/monitor/HowToChoose.astro"
 import StepSelector from "../../../components/commerce/generator/StepSelector.astro";
 import GeneratorRuntime from "../../../components/commerce/generator/GeneratorRuntime.astro";
 import { monitorConfig as c } from "../../../lib/commerce/categories/monitor.config";
-import { CONTENT_UPDATED_LABEL, CONTENT_UPDATED_ON, resolutions, useCases, yahooSearchUrl } from "../../../lib/commerce/monitorContent";
+import { CONTENT_UPDATED_LABEL, CONTENT_UPDATED_ON, resolutions, useCases } from "../../../lib/commerce/monitorContent";
+import { AMAZON_TAG } from "../../../lib/commerce/amazonLink";
 
 const usageQuery: Record<string, string> = { gaming: "ゲーミングモニター", mobile: "モバイルモニター" };
+const usageAmazonUrl = (id: string) => `https://www.amazon.co.jp/s?k=${encodeURIComponent(usageQuery[id])}&tag=${AMAZON_TAG}`;
 
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site).toString();
 const pageJsonLd = {
@@ -77,7 +79,7 @@ const pageJsonLd = {
     <FoldSection label="用途別に選ぶ(ゲーミング・在宅・モバイル)">
       <section class="usage-section" id="usage">
         <h2>用途別に選ぶ</h2>
-        <p class="method-lead">商品を用途で絞り込むには、上のSTEP1で用途を選んでください。用途は商品名の表記で判定しています。</p>
+        <p class="method-lead">用途ごとのPCモニターは、次のリンクからAmazonの検索結果で確認できます(PR)。下の「Yahoo!ショッピングで探す」の一覧は、STEP1で用途を選ぶと商品名の表記で絞り込めます。</p>
         <div class="usage-grid">
           {
             useCases.map((u) => (
@@ -86,15 +88,15 @@ const pageJsonLd = {
                 <p>{u.description}</p>
                 <a
                   class="usage-link"
-                  href={yahooSearchUrl(usageQuery[u.id])}
+                  href={usageAmazonUrl(u.id)}
                   target="_blank"
                   rel="sponsored noopener"
                   data-event="generator_usage_outbound"
                   data-value={u.id}
-                  data-link-type="yahoo_search"
+                  data-link-type="amazon_search"
                   data-ga-link-text={`${u.label}のPCモニター`}
                 >
-                  {u.label}のPCモニターをYahoo!ショッピングで見る<span aria-hidden="true"> →</span>
+                  {u.label}のPCモニターをAmazonで見る<span aria-hidden="true"> →</span>
                 </a>
               </article>
             ))
