@@ -32,9 +32,9 @@ const navLinks = [
       </ul>
     </nav>
 
-    <a class="header-cta" href="/lp/original-print/" data-promo="upt-original-print" data-placement="header">
-      <span class="header-cta-full">Tシャツ・グッズを作る</span>
-      <span class="header-cta-short">Tシャツ作成</span>
+    <a class="header-cta" href="https://www.amazon.co.jp/?tag=sokunobank-22" target="_blank" rel="sponsored noopener" data-promo="amazon-top" data-placement="header">
+      <span class="header-cta-full">Amazonで探す</span>
+      <span class="header-cta-short">Amazon</span>
       <span class="header-cta-pr" aria-label="広告">PR</span>
     </a>
 
@@ -59,7 +59,7 @@ const navLinks = [
 </header>
 
 <script>
-  // Up-T LPへの導線(ヘッダー・記事内・トップバナー・フッター)の共通クリック計測。
+  // 広告導線(ヘッダーのAmazon、記事内・トップバナー・フッターのUp-T LP)の共通クリック計測。
   // 既存の計測関数(Layout.astro)を使い、遷移には干渉しない。値は固定ID。
   document.addEventListener("click", (e) => {
     const w = window as unknown as { sokunobankTrackEvent?: (n: string, p: Record<string, unknown>) => void };
@@ -159,7 +159,7 @@ const navLinks = [
     display: none;
   }
 
-  /* 常時表示のCTA(ヘッダーはスクロールしても追従する)。広告LPへの導線のためPRを併記する */
+  /* 常時表示のCTA(ヘッダーはスクロールしても追従する)。Amazonトップへの広告リンクのためPRを併記する(2026-12-18、ユーザー指示でUp-T LPから変更) */
   .header-cta {
     display: inline-flex;
     align-items: center;
