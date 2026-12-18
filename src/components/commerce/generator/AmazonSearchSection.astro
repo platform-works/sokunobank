@@ -137,6 +137,15 @@ const items = slug === "monitor" ? monitorItems : generatorItems;
       ))
     }
   </ul>
+  {
+    slug === "generator" && (
+      <div id="amazon-live" hidden>
+        <h3>Amazonの商品(取得時点の表示)</h3>
+        <ul class="amazon-live-list" id="amazon-live-list" />
+        <p class="amazon-note" id="amazon-live-note" />
+      </div>
+    )
+  }
   <p class="amazon-note">
     価格・在庫・配達日はAmazonの表示が最新です。本サイトでは、Amazonの価格・評価・在庫・配達日を表示・保証していません。Amazonアソシエイトのリンクを含みます。
   </p>
@@ -161,6 +170,38 @@ const items = slug === "monitor" ? monitorItems : generatorItems;
           }
         });
       });
+    });
+  })();
+</script>
+
+<script is:inline>
+  (function () {
+    var box = document.getElementById("amazon-live");
+    if (!box) return;
+    var ids = ["generator", "power-station"];
+    Promise.all(ids.map(function (id) {
+      return fetch("/api/amazon/search?item=" + id, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    })).then(function (rs) {
+      var list = document.getElementById("amazon-live-list");
+      var at = null, n = 0;
+      rs.forEach(function (d) {
+        if (!d || !d.products) return;
+        at = at || d.fetchedAt;
+        d.products.forEach(function (p) {
+          if (!p.detailPageUrl || p.price == null) return;
+          var li = document.createElement("li");
+          var a = document.createElement("a");
+          a.href = p.detailPageUrl; a.target = "_blank"; a.rel = "sponsored noopener";
+          if (p.imageUrl) { var im = document.createElement("img"); im.src = p.imageUrl; im.alt = ""; im.loading = "lazy"; im.width = 120; im.height = 120; a.appendChild(im); }
+          var t = document.createElement("span"); t.className = "t"; t.textContent = p.name; a.appendChild(t);
+          var pr = document.createElement("strong"); pr.textContent = p.priceDisplay || ("¥" + p.price.toLocaleString("ja-JP")); a.appendChild(pr);
+          li.appendChild(a); list.appendChild(li); n++;
+        });
+      });
+      if (!n) return;
+      var when = new Date(at).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+      document.getElementById("amazon-live-note").textContent = "価格・在庫は" + when + "時点の情報で、変更される場合があります。購入時の価格はAmazonの商品ページの表示が正です。一部の商品情報はAmazon.co.jpから提供されたもので、予告なく変更・削除される場合があります。Amazonのアソシエイトとして、即納バンクは適格販売により収入を得ています。";
+      box.hidden = false;
     });
   })();
 </script>
@@ -212,6 +253,11 @@ const items = slug === "monitor" ? monitorItems : generatorItems;
   .amazon-list strong {
     display: block;
   }
+  .amazon-live-list { list-style: none; margin: 0.75rem 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; }
+  .amazon-live-list li { border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 0.75rem; }
+  .amazon-live-list :global(a) { display: block; color: inherit; text-decoration: none; }
+  .amazon-live-list :global(img) { display: block; margin: 0 auto 0.5rem; max-width: 100%; height: auto; }
+  .amazon-live-list :global(.t) { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: 0.85rem; margin-bottom: 0.4rem; }
   .icon-badge {
     display: inline-flex;
     align-items: center;

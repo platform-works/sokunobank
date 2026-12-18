@@ -1,0 +1,29 @@
+import type { APIRoute } from "astro";
+import { AmazonApiError } from "../../../lib/amazon/types";
+import { searchAmazon, type AmazonEnv } from "../../../lib/amazon/client";
+import { AMAZON_SEARCH_ITEMS } from "../../../lib/amazon/keywords";
+
+// 許可リスト(keywords.ts)の項目だけ検索できる動的ルート。商品データはキャッシュしない
+// (運営規約A6: クライアント側のキャッシュ禁止・サーバー側も24時間以内)。fetchedAtは価格の時刻表示に使う。
+export const prerender = false;
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
+
+export const GET: APIRoute = async (context) => {
+  const origin = context.request.headers.get("origin");
+  if (origin && origin !== new URL(context.request.url).origin) return json({ products: [], error: "forbidden" }, 403);
+
+  const item = context.url.searchParams.get("item") ?? "";
+  const keyword = Object.hasOwn(AMAZON_SEARCH_ITEMS, item) ? AMAZON_SEARCH_ITEMS[item] : null;
+  if (!keyword) return json({ products: [], error: "unknown_item" }, 400);
+
+  const env = ((context.locals as { runtime?: { env?: AmazonEnv } }).runtime?.env ?? {}) as AmazonEnv;
+  try {
+    const products = await searchAmazon(env, keyword, {}, 4);
+    return json({ products, fetchedAt: new Date().toISOString() });
+  } catch (e) {
+    const kind = e instanceof AmazonApiError ? e.kind : "server";
+    return json({ products: [], error: kind }, 502);
+  }
+};
