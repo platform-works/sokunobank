@@ -9,10 +9,11 @@
 // そのため「stretched link」パターンを採用: カードの背面いっぱいに広げた透明な<a>を1枚敷き、
 // <details>には position:relative + 高いz-indexを与えて背面リンクより手前に来るようにすることで、
 // 通常のクリックはカード全体でリンクとして機能しつつ、summaryのクリックだけは独立してトグルできる。
-// リンク先はYahoo!ショッピングの検索結果ページの通常URLで、アフィリエイトリンクへの変換は
-// Layout.astroに設置済みのValueCommerce LinkSwitchがブラウザ側で自動的に行う
-// (ここでURLを加工・事前変換しない)。
+// 2026-12-18(ユーザー指示)からリンク先はAmazonの検索結果。画像はCreators APIが返すURLを直接参照し
+// (保存しない)、取得できない・ブランドが一致しないときは線画アイコンにする。Yahoo!の商品画像は使わない。
 import type { PopularBrand } from "../../lib/commerce/types";
+import { BRAND_SEARCH, BRAND_NO_IMAGE, brandItemId } from "../../lib/amazon/brands";
+import { amazonKeywordUrl } from "../../lib/commerce/amazonLink";
 
 interface Props {
   brands: PopularBrand[];
@@ -20,6 +21,10 @@ interface Props {
   slug: string;
 }
 const { brands, slug } = Astro.props;
+const keywordOf = (b: PopularBrand) => BRAND_SEARCH[slug]?.[b.brand] ?? b.brand;
+// 取得した商品が、そのブランドのものかを確かめる語(違うブランドの画像を出さない)
+const aliasesOf = (b: PopularBrand) =>
+  [b.brand, ...b.displayName.split(/[\/()]/)].map((x) => x.trim().toLowerCase()).filter(Boolean).join("|");
 ---
 
 <section class="popular-brands">
@@ -29,7 +34,7 @@ const { brands, slug } = Astro.props;
   </div>
   <h2 class="popular-brands-title">即納人気ブランドから探す</h2>
   <p class="popular-brands-lead">
-    Yahoo!ショッピングで在庫・優良配送に対応した商品が多いブランドです。ブランドカードから該当商品の一覧をご覧いただけます。
+    ブランドカードから、Amazonの検索結果をご覧いただけます。画像が出る場合はAmazon掲載の商品例です(Amazon.co.jp提供。予告なく変更されることがあります)。
   </p>
 
   <ul class="brand-list">
@@ -38,29 +43,22 @@ const { brands, slug } = Astro.props;
         <li class="brand-card">
           <a
             class="brand-card-cover"
-            href={b.yahooSearchUrl}
+            href={amazonKeywordUrl(keywordOf(b))}
             target="_blank"
             rel="sponsored noopener"
-            aria-label={`${b.displayName}をYahoo!ショッピングで見る`}
+            aria-label={`${b.displayName}をAmazonで見る`}
             data-ga-category={slug}
             data-ga-brand={b.brand}
             data-ga-link-text={b.displayName}
             data-ga-position={i}
           />
           <div class="brand-card-inner">
-            <div class="brand-card-image">
-              {
-                /*
-                  2026-09-27: monitorカテゴリー(6ブランド)でPC版の画像が表示されない不具合が
-                  発生した。原因はloading="lazy"— PCでは成り立ち・特徴がデフォルトで開くため
-                  ページが非常に縦長になり、4枚目以降の画像が画面から遠く、ブラウザの遅延読み込み
-                  判定でしばらく読み込まれないままになっていた(実際に壊れていたわけではなく、
-                  スクロールすれば読み込まれる状態だった)。このセクションの画像は最大でも
-                  数枚(ブランド数)しかなく、商品グリッド(最大40件超)のような多数の画像を
-                  遅延させる本来の目的が当てはまらないため、eager読み込みに変更した。
-                */
-              }
-              <img src={b.image.src} alt={b.image.alt} loading="eager" width="380" height="280" />
+            <div class="brand-card-image" data-amazon-brand={BRAND_NO_IMAGE.has(brandItemId(slug, b.brand)) ? undefined : brandItemId(slug, b.brand)} data-aliases={aliasesOf(b)}>
+              <svg class="brand-card-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 8l8-4 8 4v8l-8 4-8-4V8z" />
+                <path d="M4 8l8 4 8-4M12 12v8" />
+              </svg>
+              <img alt="" width="380" height="280" hidden />
             </div>
             <div class="brand-card-body">
               <h3 class="brand-card-name">{b.displayName}</h3>
@@ -76,7 +74,7 @@ const { brands, slug } = Astro.props;
                 <p class="brand-card-types">人気のタイプ: {b.popularTypes.join(" / ")}</p>
               </details>
               <span class="brand-card-cta">
-                <span class="brand-card-cta-full">Yahoo!ショッピングで商品を見る</span>
+                <span class="brand-card-cta-full">Amazonで商品を見る</span>
                 <span class="brand-card-cta-short">商品を見る</span>
                 <span aria-hidden="true">→</span>
               </span>
@@ -88,6 +86,39 @@ const { brands, slug } = Astro.props;
   </ul>
 
   <script is:inline>
+    // ブランドの画像は、カードが画面に近づいたときだけ取得する(APIの呼び出し上限の節約)。
+    (function () {
+      function load(box) {
+        fetch("/api/amazon/search/?item=" + encodeURIComponent(box.dataset.amazonBrand), { cache: "no-store" })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            var aliases = box.dataset.aliases.split("|");
+            var p = ((d && d.products) || []).filter(function (x) {
+              var t = ((x.brand || "") + " " + x.name).toLowerCase();
+              // 語の間に別の語が入っても一致とする(例: "Anker 288Wh … Solix")
+              return x.imageUrl && aliases.some(function (a) { return a.split(/\s+/).every(function (w) { return t.indexOf(w) >= 0; }); });
+            })[0];
+            if (!p) return;
+            var img = box.querySelector("img");
+            img.src = p.imageUrl;
+            img.alt = p.name;
+            img.hidden = false;
+            box.querySelector(".brand-card-icon").style.display = "none";
+          })
+          .catch(function () {});
+      }
+      var boxes = document.querySelectorAll("[data-amazon-brand]");
+      if (!("IntersectionObserver" in window)) return boxes.forEach(load);
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          io.unobserve(e.target);
+          load(e.target);
+        });
+      }, { rootMargin: "200px" });
+      boxes.forEach(function (b) { io.observe(b); });
+    })();
+
     // PC(721px以上)ではSEO/GEO上も有利なため「成り立ち・特徴」をデフォルトで開いた状態にし、
     // モバイル(720px以下)では情報圧縮のため閉じる。サーバー側では常にopenでレンダリング
     // (JS無効環境・クローラーには常に全文表示)し、モバイル幅の場合のみこのインラインスクリプトで
@@ -104,7 +135,7 @@ const { brands, slug } = Astro.props;
     // GA4計測(2026-09-27導入、2026-09-28拡張)。ブランドカード全体を覆う透明リンク
     // (brand-card-cover)はカードにつき1枚のみで、1回のクリックは必ずこの1要素にしか
     // 当たらないため多重発火しない(sokunobankDebounceClickは連続タップ等への念のためのガード)。
-    // target="_blank"のため現在のページは遷移せず、Yahoo!ショッピングは新しいタブで開く
+    // target="_blank"のため現在のページは遷移せず、Amazonは新しいタブで開く
     // (=イベント送信のための遅延・遷移抑止は不要)。LinkSwitchはDOM上のこのリンクを
     // 既に(表示時点で)変換済みのため、ここでのイベント送信・a.hrefの参照は
     // LinkSwitchの変換と競合しない。
@@ -126,7 +157,7 @@ const { brands, slug } = Astro.props;
               position: a.dataset.gaPosition !== undefined ? Number(a.dataset.gaPosition) : undefined,
             };
             if (window.sokunobankTrackOutboundClick) {
-              window.sokunobankTrackOutboundClick(Object.assign({ destination: "yahoo_shopping" }, commonParams));
+              window.sokunobankTrackOutboundClick(Object.assign({ destination: "amazon" }, commonParams));
             }
             if (window.sokunobankTrackEvent) {
               window.sokunobankTrackEvent("brand_click", commonParams);
@@ -219,6 +250,15 @@ const { brands, slug } = Astro.props;
     align-items: center;
     justify-content: center;
     overflow: hidden;
+  }
+  .brand-card-icon {
+    width: 56px;
+    height: 56px;
+    margin: 3rem 0;
+    color: var(--color-accent-vivid);
+  }
+  .brand-card-image img[hidden] {
+    display: none;
   }
   .brand-card-image img {
     width: 100%;

@@ -110,7 +110,8 @@ Yahoo!ショッピング(Yahoo!デベロッパーAPI)・ValueCommerceなど、AP
   - 追加するときは `src/lib/amazon/` の `pages.ts`(商品枠)・`keywords.ts`(検索語)・`howto.ts`(選び方)と、`AmazonSearchSection.astro` の項目を足す
 - **全11カテゴリー共通:ページ上部はAmazon、下段はYahoo!ショッピング**(2026-12-18、ユーザー指示)。境目は各ページの `#yahoo-block`(「Yahoo!ショッピングで探す」)
   - `#yahoo-block`より上には、Yahoo!の商品・検索結果・Yahoo!向けのリンクやボタンを置かない。用途別リンクや容量別ボタンなどの外部リンクは、Amazonの検索リンク(`tag=sokunobank-22`、`rel="sponsored noopener"`、PR表記つき)にする。「以上・以下」はAmazonの検索では絞れないので、「〜をAmazonで検索」と書く
-  - 下段のYahoo!一覧にだけ当てはまる説明(商品名の表記での絞り込みなど)は、「Yahoo!の一覧では」と書き添える。下段の中と、それより下のセクションのYahoo!リンクはそのままでよい
+  - 下段のYahoo!一覧にだけ当てはまる説明(商品名の表記での絞り込みなど)は、「Yahoo!の一覧では」と書き添える。ブランドカード・出力別・用途別などの**検索リンクは、ページのどこに置く場合もAmazonにする**(2026-12-18、ユーザー指示「変えられる箇所はすべて」)。Yahoo!のまま残すのは、Yahoo!の商品カード(個別商品へのリンク)、ValueCommerceのバナー(タグ改変禁止)、テレビの診断・検索の結果
+  - ブランドカード(`PickupBrandSection.astro`)の検索語は `src/lib/amazon/brands.ts`。画像はAPIのURLを画面に近づいたときだけ取得し、ブランド名が一致する商品がなければ線画アイコン。Yahoo!の商品画像はAmazonリンクと組み合わせない。新しいブランドを足すときは `brands.ts` にも足す
   - 例外:テレビの上部の「無料でテレビ診断」「条件からテレビを探す」は、下段のYahoo!の商品データを使う機能への移動ボタンとして残す
   - 上の「PCバナー+スマホ用を`ads`に必ず設定する」について:設定は残すが、Amazon主体のページでは追随バナー(`mobileOverlayHtml`)を表示しない。PCバナーは`#yahoo-block`内に置く
 - commerce系カテゴリーの下段はYahoo!ショッピングの一覧(上段はAmazon。上の各例外を参照)。家電・ファッションブランド領域ではAmazonを並列の送客先とする(2026-10-24改訂、ユーザー指示)。Creators APIで取得した商品は、上記のAmazon主体の構成でのみ表示する。APIを使わない箇所のAmazonへの送客は**テキストリンク(検索結果ページ)のみ**とする。主な置き場所:(1)独立した「Amazonでも探す」枠、(2)商品カードのYahoo!ボタンの下の「AmazonでJAN検索」ボタン(2026-10-24、ユーザー指示で解禁。JANが8桁または13桁で取れた商品のみ、`src/lib/commerce/amazonLink.ts`の`amazonJanUrl`で`https://www.amazon.co.jp/s?k=<JAN>&tag=sokunobank-22`を作る。設定フラグ`amazonJanLink`を立てたカテゴリーだけ、現状は発電機のみ)。JAN検索ボタンには「PR・同じ商品の出品は保証されません」を添え、「同一商品」「最安」等と断定しない。Yahoo!の商品名・画像・価格をAmazonのものとして見せない。Amazonのデータを比較対象(価格・評価の比較表等)にはしない。Yahoo!・Amazon両規約での併記可否は本文未確認のため、ボタンを他カテゴリーへ広げる前に確認する。新しいカテゴリーへのAmazon枠の展開は、ユーザーの指示があるまで行わない(公開中の11カテゴリーは導入済み)

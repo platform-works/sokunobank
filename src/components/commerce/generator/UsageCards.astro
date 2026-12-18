@@ -1,17 +1,17 @@
 ---
 // 「用途別に選ぶ」セクション(2026-09-28導入、2026-09-30に5用途・H3構成へ改訂)。
 // 商品データに用途属性が無いため、商品を「防災向け」等と推測分類はしない。各用途では
-// (1)考え方の説明 (2)Yahoo!ショッピングの該当検索結果への直接リンク(既存の
+// (1)考え方の説明 (2)Amazonの該当検索結果への直接リンク(2026-12-18にYahoo!から変更)(既存の
 // generator_usage_outboundで計測) (3)このページのSTEP選択への反映 (4)関連ガイドへの内部リンク を提供する。
-// 外部リンクの形式は PickupBrandSection.astro と同じ(https://shopping.yahoo.co.jp/search/<クエリ>/0/?astk=2)で、
-// アフィリエイトリンクへの変換はLayout.astro設置済みのValueCommerce LinkSwitchが行うため、URLは加工しない。
-import { useCases, yahooSearchUrl } from "../../../lib/commerce/generatorContent";
+// 外部リンクは amazonKeywordUrl で作るAmazonの検索結果(トラッキングタグつき)。
+import { useCases } from "../../../lib/commerce/generatorContent";
+import { amazonKeywordUrl } from "../../../lib/commerce/amazonLink";
 ---
 
 <section class="usage-section" id="usage">
   <div class="usage-heading">
     <h2>用途別に選ぶ</h2>
-    <p>使う場面から、考え方とYahoo!ショッピングの該当商品を確認できます。</p>
+    <p>使う場面から、考え方を確認し、Amazonで該当商品を検索できます(PR)。</p>
   </div>
   <div class="usage-grid">
     {
@@ -25,7 +25,7 @@ import { useCases, yahooSearchUrl } from "../../../lib/commerce/generatorContent
               <li>
                 <a
                   class="usage-link"
-                  href={yahooSearchUrl(l.query)}
+                  href={amazonKeywordUrl(l.query)}
                   target="_blank"
                   rel="sponsored noopener"
                   data-event="generator_usage_outbound"
@@ -33,7 +33,7 @@ import { useCases, yahooSearchUrl } from "../../../lib/commerce/generatorContent
                   data-link-type={l.type}
                   data-ga-link-text={l.label}
                 >
-                  {l.label}をYahoo!ショッピングで見る<span aria-hidden="true"> →</span>
+                  {l.label}をAmazonで見る<span aria-hidden="true"> →</span>
                 </a>
               </li>
             ))}

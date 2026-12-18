@@ -1,4 +1,5 @@
 ---
+import { amazonKeywordUrl } from "../../../lib/commerce/amazonLink";
 // 「容量がわからない方」向けの利用環境ガイド(2026-10-24導入、ユーザー指示)。STEP3(容量・出力)の中に置く。
 // 環境ごとに、出典確認済みの家電の消費電力(generatorContent.ts の appliances)と、サイトが置いた想定の
 // 使用時間から必要容量(Wh)と合計出力(W)の目安を出し、その容量以上のポータブル電源を絞り込みに反映する。
@@ -36,16 +37,15 @@ const cards = environments.map((env) => {
               {`想定: ${est.lines.map((l) => `${l.label.replace("(1基)", "")}${l.qty > 1 ? ` ${l.qty}台` : ""} ${l.watts}W×${l.hours}時間`).join("、")}`}
             </p>
             {env.caveat && <p class="env-caveat">{env.caveat}</p>}
-            <button
-              type="button"
+            <a
               class="btn btn-primary env-apply"
-              data-env-id={env.id}
-              data-wh={est.wh}
-              data-type={env.type ?? ""}
+              href={amazonKeywordUrl(`ポータブル電源 ${est.wh}Wh`)}
+              target="_blank"
+              rel="sponsored noopener"
               data-label={env.label}
             >
-              約{est.wh.toLocaleString("ja-JP")}Wh以上の商品を見る
-            </button>
+              約{est.wh.toLocaleString("ja-JP")}WhをAmazonで検索(PR)<span aria-hidden="true"> →</span>
+            </a>
           </li>
         ))
       }
@@ -58,25 +58,16 @@ const cards = environments.map((env) => {
 </details>
 
 <script>
-  import { setSelection, trackFilterUse } from "../../../lib/commerce/generatorClient";
+  import { trackFilterUse } from "../../../lib/commerce/generatorClient";
 
-  const root = document.getElementById("env-guide");
-  root?.addEventListener("click", (event) => {
-    const btn = (event.target as HTMLElement).closest<HTMLButtonElement>(".env-apply");
-    if (!btn) return;
-    const wh = Number(btn.dataset.wh);
-    if (!Number.isFinite(wh) || wh <= 0) return;
-    const label = btn.dataset.label ?? "";
-    setSelection({
-      type: btn.dataset.type === "portable" ? "portable" : null,
-      capacity: { min: wh, max: null, label: `${wh.toLocaleString("ja-JP")}Wh以上(${label})` },
-    });
-    trackFilterUse("environment", label);
-    document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  document.getElementById("env-guide")?.addEventListener("click", (event) => {
+    const link = (event.target as HTMLElement).closest<HTMLAnchorElement>(".env-apply");
+    if (link) trackFilterUse("environment", link.dataset.label ?? "");
   });
 </script>
 
 <style>
+  .env-apply { height: auto; min-height: 44px; max-width: 100%; white-space: normal; }
   .env-guide {
     margin: 0.8rem 0 0;
     border: 1px solid var(--color-border);

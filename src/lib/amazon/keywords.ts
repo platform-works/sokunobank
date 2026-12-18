@@ -1,6 +1,9 @@
 // Creators API検索で使う許可リスト(項目ID→検索語)。公開プロキシ化を避けるため、ここにある項目だけ検索できる。
 // ページ側の「Amazonでも探す」枠の項目IDと一致させる。展開はユーザーの指示があったカテゴリーのみ(現状: 発電機)。
+import { BRAND_ITEMS } from "./brands";
+
 export const AMAZON_SEARCH_ITEMS: Record<string, string> = {
+  ...BRAND_ITEMS,
   generator: "インバーター発電機",
   "power-station": "ポータブル電源",
   // 「Amazonでも探す」枠のイメージ画像用(検索リンクとは別に、商品そのものが先頭に出る語を使う)

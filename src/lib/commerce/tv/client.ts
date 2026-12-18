@@ -44,7 +44,7 @@ const track: Track = (name, params) => {
   if (w.sokunobankTrackEvent) w.sokunobankTrackEvent(name, params ?? {});
 };
 
-const YAHOO_SEARCH = "https://shopping.yahoo.co.jp/search/%E6%B6%B2%E6%99%B6%E3%83%86%E3%83%AC%E3%83%93/0/?astk=2";
+const AMAZON_SEARCH = "https://www.amazon.co.jp/s?k=%E6%B6%B2%E6%99%B6%E3%83%86%E3%83%AC%E3%83%93&tag=sokunobank-22";
 const SLUG = "tv";
 const MAX_COMPARE = 3;
 const SEARCH_PAGE = 20;
@@ -756,8 +756,8 @@ function renderResults(): void {
 function errorBlock(): HTMLElement {
   const retry = h("button", { type: "button", class: "btn btn-primary" }, "もう一度読み込む");
   retry.addEventListener("click", () => void loadProducts());
-  const link = h("a", { class: "btn btn-secondary", href: YAHOO_SEARCH, target: "_blank", rel: "sponsored noopener" }, "Yahoo!ショッピングでテレビを探す");
-  return h("div", { class: "tv-error", role: "alert" }, h("p", {}, "現在、商品情報を取得できません。時間をおいて再度お試しいただくか、Yahoo!ショッピングで直接お探しください。"), h("div", { class: "tv-wizard-nav" }, retry, link));
+  const link = h("a", { class: "btn btn-secondary", href: AMAZON_SEARCH, target: "_blank", rel: "sponsored noopener" }, "Amazonでテレビを探す(PR)");
+  return h("div", { class: "tv-error", role: "alert" }, h("p", {}, "現在、商品情報を取得できません。時間をおいて再度お試しいただくか、Amazonで直接お探しください。"), h("div", { class: "tv-wizard-nav" }, retry, link));
 }
 
 // ---- 取得・初期化 ----

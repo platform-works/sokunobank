@@ -208,8 +208,8 @@ export const generatorConfig: CommerceCategoryConfig = {
     {
       brand: "EcoFlow",
       displayName: "EcoFlow / エコフロー",
-      description: "ポータブル電源を展開するブランドで、Yahoo!ショッピングでは公式ストアが「DELTA」シリーズを取り扱っています。",
-      history: "Yahoo!ショッピングの公式ストアでは、DELTA 3 Plus・DELTA 3 Classic・DELTA 3 Maxなど、DELTA 3シリーズの複数モデルが販売されています。",
+      description: "ポータブル電源を展開するブランドで、「DELTA」シリーズがあります。",
+      history: "DELTA 3 Plus・DELTA 3 Classic・DELTA 3 Maxなど、DELTA 3シリーズの複数モデルがあります。",
       features: [
         "DELTA 3 Plusは容量1024Wh・定格出力1500W(公式ストア掲載の仕様)",
         "リン酸鉄リチウムイオン電池・サイクル寿命4,000回(同)",
