@@ -6,4 +6,9 @@ export const AMAZON_SEARCH_ITEMS: Record<string, string> = {
   // 「Amazonでも探す」枠のイメージ画像用(検索リンクとは別に、商品そのものが先頭に出る語を使う)
   "extension-cord": "延長コード 屋外 20m",
   "fuel-can": "ガソリン携行缶",
+  // PCモニターページ(2026-12-18、ユーザー指示でAmazon主体に)
+  monitor: "PCモニター",
+  "mobile-monitor": "モバイルモニター",
+  "monitor-arm": "モニターアーム",
+  "video-cable": "DisplayPort ケーブル",
 };

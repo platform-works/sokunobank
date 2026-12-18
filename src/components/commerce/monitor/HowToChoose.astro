@@ -1,0 +1,47 @@
+---
+// PCモニターページ上部の「選び方」(2026-12-18)。内容は monitor.config.ts の確認点と同じ範囲に限る(推測の性能比較は足さない)。
+---
+
+<section class="howto" id="how-to-choose" aria-labelledby="howto-heading">
+  <h2 id="howto-heading">PCモニターの選び方(3つの確認)</h2>
+  <ol class="howto-list">
+    <li>
+      <h3>1. 接続端子を確認する</h3>
+      <p>HDMI・DisplayPort・USB-Cなどの端子が、お使いのPCに対応しているかを確認します。</p>
+      <a href="#amazon-main">Amazonの商品を見る</a>
+    </li>
+    <li>
+      <h3>2. 画面サイズと解像度を決める</h3>
+      <p>画面サイズ(インチ)と解像度(4K・WQHD・フルHDなど)を、使う場所と用途に合わせて選びます。</p>
+      <a href="#methods">解像度の区分を見る</a>
+    </li>
+    <li>
+      <h3>3. 設置方法を確認する</h3>
+      <p>壁掛けやモニターアームを使う場合は、VESA規格への対応を事前に商品ページで確認してください。</p>
+      <a href="#amazon-search">モニターアームを探す</a>
+    </li>
+  </ol>
+</section>
+
+<script is:inline>
+  // スマホでは解説が折りたたまれているため、リンク先を含むdetailsを開いてから移動させる
+  (function () {
+    document.querySelectorAll('#how-to-choose a[href^="#"]').forEach(function (a) {
+      a.addEventListener("click", function () {
+        var target = document.getElementById(a.getAttribute("href").slice(1));
+        var fold = target && target.closest("details");
+        if (fold) fold.open = true;
+      });
+    });
+  })();
+</script>
+
+<style>
+  .howto { margin: 1.5rem 0 2rem; }
+  .howto h2 { margin: 0 0 0.75rem; }
+  .howto-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.9rem; }
+  .howto-list li { display: flex; flex-direction: column; gap: 0.4rem; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-bg-soft); padding: 1rem 1.1rem; }
+  .howto-list h3 { margin: 0; font-size: 1rem; }
+  .howto-list p { margin: 0; font-size: 0.9rem; color: var(--color-text-muted); }
+  .howto-list a { margin-top: auto; min-height: 44px; display: inline-flex; align-items: center; font-weight: 700; font-size: 0.9rem; color: var(--color-accent-dark); }
+</style>

@@ -69,7 +69,7 @@ const monitorItems = [
 const items = slug === "monitor" ? monitorItems : generatorItems;
 ---
 
-<section class="amazon-section" id="amazon-search">
+<section class="amazon-section" id="amazon-search" data-category={slug}>
   <div class="amazon-heading">
     <h2>Amazonでも探す</h2>
     <span class="amazon-pr">PR</span>
@@ -81,12 +81,10 @@ const items = slug === "monitor" ? monitorItems : generatorItems;
     {
       items.map((item) => (
         <li>
-          {slug === "generator" && (
-            <span class="amazon-example" data-amazon-example={item.id} hidden>
-              <img alt="" width="500" height="500" loading="lazy" />
-              <span class="amazon-example-cap">Amazon掲載の商品例(イメージ)</span>
-            </span>
-          )}
+          <span class="amazon-example" data-amazon-example={item.id} hidden>
+            <img alt="" width="500" height="500" loading="lazy" />
+            <span class="amazon-example-cap">Amazon掲載の商品例(イメージ)</span>
+          </span>
           <span class="icon-badge" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
               {item.icon === "generator" && (
@@ -144,7 +142,7 @@ const items = slug === "monitor" ? monitorItems : generatorItems;
     }
   </ul>
   <p class="amazon-note">
-    価格・在庫・配達日はAmazonの表示が最新です。本サイトでは、Amazonの価格・評価・在庫・配達日を表示・保証していません。Amazonアソシエイトのリンクを含みます。
+    この枠のリンクでは、価格・評価・在庫・配達日を表示していません。価格・在庫・配達日はAmazonの表示が最新です。Amazonアソシエイトのリンクを含みます。
   </p>
 </section>
 
@@ -157,7 +155,7 @@ const items = slug === "monitor" ? monitorItems : generatorItems;
         window.sokunobankDebounceClick(a, function () {
           if (window.sokunobankTrackEvent) {
             window.sokunobankTrackEvent("generator_usage_outbound", {
-              category: "generator",
+              category: a.closest(".amazon-section").dataset.category,
               value: a.dataset.value,
               link_type: "amazon_search",
               link_url: a.href,
@@ -173,7 +171,7 @@ const items = slug === "monitor" ? monitorItems : generatorItems;
 
 <script is:inline>
   // Amazonの商品画像を、APIが返すURLのまま1枚だけ表示する(保存・加工しない)。
-  // 画像枠は発電機ページだけに出力される。取得できなければ何も出さず、アイコンのまま。
+  // 取得できなければ何も出さず、アイコンのまま。
   (function () {
     document.querySelectorAll("[data-amazon-example]").forEach(function (box) {
       var id = box.getAttribute("data-amazon-example");

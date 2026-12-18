@@ -1,23 +1,23 @@
 ---
-// 発電機ページのメイン枠(2026-12-18、ユーザー指示:発電機ページのメインをAmazonにする)。
-// Amazon Creators APIの検索結果(発電機・ポータブル電源 各4件)をカード表示する。取得はブラウザから
+import { AMAZON_PAGES, amazonSearchPageUrl, type AmazonPageSlug } from "../../../lib/amazon/pages";
+// 発電機・PCモニターページのメイン枠(2026-12-18、ユーザー指示:メインをAmazonにする)。
+// Amazon Creators APIの検索結果(pages.tsの各グループ6件)をカード表示する。取得はブラウザから
 // /api/amazon/search/ を呼ぶ(認証情報はサーバー側のみ)。運営規約A6の要件:
 //   - 価格・在庫に取得時刻と免責、「Amazon.co.jp提供」の注記、アソシエイト開示を併記
 //   - クライアント側でキャッシュしない(cache:no-store・storage不使用)、画像は保存せずAPIのURLを直接参照
 // 取得できない場合(API停止・実績条件割れ等)は、下の「Amazonでも探す」の検索リンクで代替する。
 // 価格・評価をYahoo!や他社と並べて比較する表示は作らない。
-const sections = [
-  { id: "generator", title: "発電機", searchUrl: "https://www.amazon.co.jp/s?k=%E3%82%A4%E3%83%B3%E3%83%90%E3%83%BC%E3%82%BF%E3%83%BC%E7%99%BA%E9%9B%BB%E6%A9%9F&tag=sokunobank-22" },
-  { id: "power-station", title: "ポータブル電源", searchUrl: "https://www.amazon.co.jp/s?k=%E3%83%9D%E3%83%BC%E3%82%BF%E3%83%96%E3%83%AB%E9%9B%BB%E6%BA%90&tag=sokunobank-22" },
-];
+const { slug = "generator" } = Astro.props as { slug?: AmazonPageSlug };
+const page = AMAZON_PAGES[slug];
+const sections = page.groups.map((g) => ({ ...g, searchUrl: amazonSearchPageUrl(g.id) }));
 ---
 
-<section class="amazon-main" id="amazon-main" aria-labelledby="amazon-main-heading">
+<section class="amazon-main" id="amazon-main" aria-labelledby="amazon-main-heading" data-category={slug}>
   <div class="am-heading">
-    <h2 id="amazon-main-heading">Amazonで探す発電機・ポータブル電源</h2>
+    <h2 id="amazon-main-heading">Amazonで探す{page.name}</h2>
     <span class="am-pr">PR</span>
   </div>
-  <p class="am-lead">Amazonの検索結果から、発電機とポータブル電源を表示しています。価格・在庫・配送日は、各商品ページで最新の情報をご確認ください。</p>
+  <p class="am-lead">Amazonの検索結果から、{sections.map((s) => s.title).join("と")}を表示しています。価格・在庫・配送日は、各商品ページで最新の情報をご確認ください。</p>
 
   {
     sections.map((s) => (
@@ -73,11 +73,12 @@ const sections = [
     };
     var status = document.getElementById("am-status");
     var note = document.getElementById("am-note");
-    var ids = ["generator", "power-station"];
+    var category = document.getElementById("amazon-main").dataset.category;
+    var ids = Array.prototype.map.call(document.querySelectorAll("[data-am-group]"), function (g) { return g.getAttribute("data-am-group"); });
     function track(type, value, url, text) {
       if (!window.sokunobankTrackEvent) return;
       window.sokunobankTrackEvent("generator_usage_outbound", {
-        category: "generator", value: value, link_type: type, link_url: url, link_text: text || undefined, page_path: window.location.pathname,
+        category: category, value: value, link_type: type, link_url: url, link_text: text || undefined, page_path: window.location.pathname,
       });
     }
     Promise.all(ids.map(function (id) {
@@ -121,6 +122,7 @@ const sections = [
   .am-pr { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.04em; color: var(--color-text-muted); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 0 0.35rem; }
   .am-lead, .am-status, .am-note { color: var(--color-text-muted); font-size: 0.88rem; }
   .am-group { margin: 1.25rem 0; }
+  .am-more { max-width: 100%; height: auto; min-height: 44px; white-space: normal; }
   .am-group h3 { margin: 0 0 0.6rem; }
   .am-list { list-style: none; margin: 0 0 0.75rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); align-items: start; gap: 1rem; }
   .am-list > li { border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 1rem; background: var(--color-bg);  display: flex; flex-direction: column; gap: 0.5rem; }

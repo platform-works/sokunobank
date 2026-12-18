@@ -15,6 +15,9 @@ import FoldSection from "../../../components/commerce/generator/FoldSection.astr
 import LandingBanner from "../../../components/commerce/generator/LandingBanner.astro";
 import PickupBrandSection from "../../../components/commerce/PickupBrandSection.astro";
 import AmazonSearchSection from "../../../components/commerce/generator/AmazonSearchSection.astro";
+import AmazonMainSection from "../../../components/commerce/generator/AmazonMainSection.astro";
+import AmazonTopLink from "../../../components/commerce/generator/AmazonTopLink.astro";
+import HowToChoose from "../../../components/commerce/monitor/HowToChoose.astro";
 import StepSelector from "../../../components/commerce/generator/StepSelector.astro";
 import GeneratorRuntime from "../../../components/commerce/generator/GeneratorRuntime.astro";
 import { monitorConfig as c } from "../../../lib/commerce/categories/monitor.config";
@@ -43,23 +46,16 @@ const pageJsonLd = {
   <div class="container">
     <GeneratorRuntime slug={c.slug} />
 
+    <AmazonTopLink slug="monitor" />
+
     <GeneratorHero
       h1={c.h1}
-      subheadline={c.subheadline}
-      deliveryNote={c.deliveryNote}
-      pcBannerHtml={c.ads?.pcBannerHtml}
+      subheadline="用途・画面サイズ・解像度・予算から、PCモニターを探せます。"
+      deliveryNote="価格・在庫・配送日は変動します。購入前にAmazonの商品ページで最新の情報をご確認ください。"
       updatedLabel={CONTENT_UPDATED_LABEL}
     />
 
-    <LandingBanner slug={c.slug} />
-
-    <StepSelector slug={c.slug} heading="用途・画面サイズ・予算から、買うPCモニターを絞り込む" />
-
-    <UrgentProductsSection
-      slug={c.slug}
-      apiPath={c.apiPath}
-      intro="上で選んだ用途・解像度・画面サイズ・予算・ブランドに合う商品のうち、Yahoo!ショッピングのレビュー評価と件数が高い商品を表示します。評価は件数が少ないほど割り引いて比べています(カードに表示する評価はYahoo!ショッピングのものです)。"
-    />
+    <HowToChoose />
 
     <FoldSection label="解像度の区分(4K・WQHD・フルHD)">
       <section class="method-section" id="methods">
@@ -107,24 +103,49 @@ const pageJsonLd = {
       </section>
     </FoldSection>
 
-    <section id="products" class="products-section">
-      <h2 class="products-heading">商品比較・絞り込み</h2>
+    <AmazonMainSection slug="monitor" />
 
-      <details class="filter-toggle" open>
-        <summary class="filter-toggle-summary">条件を絞り込む</summary>
-        <div class="filter-toggle-body">
-          <CommerceFilterPanel slug={c.slug} sortOptions={c.sortOptions} hideDelivery />
-        </div>
-      </details>
+    <AmazonSearchSection slug={c.slug} lead="上のAmazon商品のほかに、関連する用品もAmazonの検索結果ページから確認できます。" />
 
-      <p class="intro">{c.intro}</p>
+    <section class="yahoo-block" id="yahoo-block" aria-labelledby="yahoo-block-heading">
+      <h2 id="yahoo-block-heading" class="products-heading">Yahoo!ショッピングで探す</h2>
+      <p class="intro">{c.deliveryNote}</p>
+      {
+        c.ads?.pcBannerHtml && (
+          <div class="yahoo-ad">
+            <span class="yahoo-ad-label">PR</span>
+            <div set:html={c.ads.pcBannerHtml} />
+          </div>
+        )
+      }
 
-      <ProductGrid slug={c.slug} apiPath={c.apiPath} variant={c.slug} />
+      <LandingBanner slug={c.slug} />
 
-      <Disclaimer text={c.deliveryNote} />
+      <StepSelector slug={c.slug} heading="用途・画面サイズ・予算から、買うPCモニターを絞り込む" />
+
+      <UrgentProductsSection
+        slug={c.slug}
+        apiPath={c.apiPath}
+        intro="上で選んだ用途・解像度・画面サイズ・予算・ブランドに合う商品のうち、Yahoo!ショッピングのレビュー評価と件数が高い商品を表示します。評価は件数が少ないほど割り引いて比べています(カードに表示する評価はYahoo!ショッピングのものです)。"
+      />
+
+      <section id="products" class="products-section">
+        <h2 class="products-heading">商品比較・絞り込み</h2>
+
+        <details class="filter-toggle" open>
+          <summary class="filter-toggle-summary">条件を絞り込む</summary>
+          <div class="filter-toggle-body">
+            <CommerceFilterPanel slug={c.slug} sortOptions={c.sortOptions} hideDelivery />
+          </div>
+        </details>
+
+        <p class="intro">{c.intro}</p>
+
+        <ProductGrid slug={c.slug} apiPath={c.apiPath} variant={c.slug} />
+
+        <Disclaimer text={c.deliveryNote} />
+      </section>
     </section>
-
-    <AmazonSearchSection slug={c.slug} />
 
     {
       c.popularBrands && c.popularBrands.length > 0 && (
@@ -148,7 +169,7 @@ const pageJsonLd = {
     <FaqSection items={c.faq} />
   </div>
 
-  {c.ads?.mobileOverlayHtml && <div set:html={c.ads.mobileOverlayHtml} />}
+  {/* 画面に追随するYahoo!のオーバーレイバナー(mobileOverlayHtml)は、発電機ページと同じくこのページでは出さない */}
 </Layout>
 
 <script is:inline>
@@ -166,6 +187,22 @@ const pageJsonLd = {
 </script>
 
 <style>
+  .yahoo-block {
+    margin: 2.5rem 0 0;
+  }
+  .yahoo-ad {
+    margin: 0.5rem 0 1rem;
+  }
+  .yahoo-ad-label {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--color-text-muted);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    padding: 0 0.35rem;
+    margin-bottom: 0.25rem;
+  }
   .products-section {
     margin: 2rem 0;
   }

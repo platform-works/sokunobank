@@ -1,16 +1,18 @@
 ---
-// 発電機ページ上部の常設Amazonアソシエイトリンク(2026-12-18、ユーザー指示)。
+import { AMAZON_PAGES, amazonSearchPageUrl, type AmazonPageSlug } from "../../../lib/amazon/pages";
+import { AMAZON_TAG } from "../../../lib/commerce/amazonLink";
+// 発電機・PCモニターページ上部の常設Amazonアソシエイトリンク(2026-12-18、ユーザー指示)。
 // - APIに依存しない通常のリンク(タグ付き)。Creators APIが停止しても表示され続ける。
 // - Amazonのロゴは、アソシエイト・セントラルで配布される公式素材を受け取るまで置かない
 //   (自作・他サイトからの取得・加工は商標ガイドライン違反になり得るため、現状は文字のみ)。
+const { slug = "generator" } = Astro.props as { slug?: AmazonPageSlug };
 const links = [
-  { id: "generator", label: "発電機をAmazonで探す", href: "https://www.amazon.co.jp/s?k=%E3%82%A4%E3%83%B3%E3%83%90%E3%83%BC%E3%82%BF%E3%83%BC%E7%99%BA%E9%9B%BB%E6%A9%9F&tag=sokunobank-22" },
-  { id: "power-station", label: "ポータブル電源をAmazonで探す", href: "https://www.amazon.co.jp/s?k=%E3%83%9D%E3%83%BC%E3%82%BF%E3%83%96%E3%83%AB%E9%9B%BB%E6%BA%90&tag=sokunobank-22" },
-  { id: "top", label: "Amazon.co.jpのトップへ", href: "https://www.amazon.co.jp/?tag=sokunobank-22" },
+  ...AMAZON_PAGES[slug].groups.map((g) => ({ id: g.id, label: `${g.title}をAmazonで探す`, href: amazonSearchPageUrl(g.id) })),
+  { id: "top", label: "Amazon.co.jpのトップへ", href: `https://www.amazon.co.jp/?tag=${AMAZON_TAG}` },
 ];
 ---
 
-<nav class="amazon-top" aria-label="Amazonで探す">
+<nav class="amazon-top" aria-label="Amazonで探す" data-category={slug}>
   <span class="amazon-top-pr">PR</span>
   {
     links.map((l) => (
@@ -31,7 +33,7 @@ const links = [
       a.addEventListener("click", function () {
         if (!window.sokunobankTrackEvent) return;
         window.sokunobankTrackEvent("generator_usage_outbound", {
-          category: "generator",
+          category: a.closest(".amazon-top").dataset.category,
           value: a.dataset.value,
           link_type: "amazon_top",
           link_url: a.href,
