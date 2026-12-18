@@ -15,12 +15,14 @@ const links = [
   {
     links.map((l) => (
       <a class="btn btn-secondary amazon-top-link" href={l.href} target="_blank" rel="sponsored noopener" data-value={l.id}>
+        {l.id !== "top" && <img class="amazon-top-img" data-amazon-top={l.id} alt="" width="48" height="48" hidden />}
         {l.label}
         <span aria-hidden="true"> →</span>
       </a>
     ))
   }
   <p class="amazon-top-note">Amazonのアソシエイトとして、即納バンクは適格販売により収入を得ています。</p>
+  <p class="amazon-top-note amazon-top-imgnote" hidden>画像はAmazon掲載の商品例です(Amazon.co.jp提供。予告なく変更されることがあります)。</p>
 </nav>
 
 <script is:inline>
@@ -40,6 +42,25 @@ const links = [
   })();
 </script>
 
+<script is:inline>
+  // 代表的な商品の画像を、APIが返すURLのまま小さく表示する(保存しない)。取得できなければ文字だけのまま。
+  (function () {
+    document.querySelectorAll("[data-amazon-top]").forEach(function (img) {
+      fetch("/api/amazon/search/?item=" + img.getAttribute("data-amazon-top") + "&count=1", { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          var p = d && d.products && d.products[0];
+          if (!p || !p.imageUrl) return;
+          img.src = p.imageUrl;
+          img.alt = p.name;
+          img.hidden = false;
+          document.querySelector(".amazon-top-imgnote").hidden = false;
+        })
+        .catch(function () {});
+    });
+  })();
+</script>
+
 <style>
   .amazon-top {
     display: flex;
@@ -51,6 +72,32 @@ const links = [
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     background: var(--color-bg-soft);
+  }
+  .amazon-top-link {
+    height: auto;
+    min-height: 44px;
+    gap: 0.5rem;
+    padding-top: 0.3rem;
+    padding-bottom: 0.3rem;
+    max-width: 100%;
+    white-space: normal;
+  }
+  @media (max-width: 720px) {
+    .amazon-top-link {
+      width: 100%;
+      justify-content: flex-start;
+    }
+  }
+  .amazon-top-img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    background: #fff;
+    border-radius: var(--radius-sm);
+  }
+  .amazon-top-img[hidden],
+  .amazon-top-imgnote[hidden] {
+    display: none;
   }
   .amazon-top-pr {
     font-size: 0.68rem;
