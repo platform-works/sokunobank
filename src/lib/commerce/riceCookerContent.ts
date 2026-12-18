@@ -38,13 +38,13 @@ export const useCases: UseCase[] = [
   {
     id: "single",
     label: "一人暮らし",
-    description: "少人数で使う場合は、普段炊くご飯の量から炊飯容量を選びます。商品名に「一人暮らし」「ミニ」などの表記がある商品で絞り込みます。",
+    description: "少人数で使う場合は、普段炊くご飯の量から炊飯容量を選びます。Yahoo!の一覧では、商品名に「一人暮らし」「ミニ」などの表記がある商品で絞り込みます。",
     guide: [sizeGuide.small],
   },
   {
     id: "newlife",
     label: "新生活",
-    description: "引っ越しや新生活で揃える場合は、世帯の人数から炊飯容量を選びます。商品名に「新生活」などの表記がある商品で絞り込みます。",
+    description: "引っ越しや新生活で揃える場合は、世帯の人数から炊飯容量を選びます。Yahoo!の一覧では、商品名に「新生活」などの表記がある商品で絞り込みます。",
     guide: [sizeGuide.small, sizeGuide.family, sizeGuide.large],
   },
 ];

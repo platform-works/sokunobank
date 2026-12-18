@@ -3,7 +3,13 @@
 // 送信・保存しない。結果は必ず「目安」として表示し、変換ロス等で表示容量のすべてを使えるわけではない
 // 旨を明記する。初期値は generatorContent.ts の appliances(公表されている目安の上限側)。
 import { appliances } from "../../../lib/commerce/generatorContent";
-import { capacityBands } from "../../../lib/commerce/generatorClient";
+import { AMAZON_TAG } from "../../../lib/commerce/amazonLink";
+
+const quickLinks = [
+  { id: "capacity-500", label: "ポータブル電源 500Wh" },
+  { id: "capacity-1000", label: "ポータブル電源 1000Wh" },
+  { id: "power-1500", label: "ポータブル電源 1500W" },
+].map((q) => ({ ...q, href: `https://www.amazon.co.jp/s?k=${encodeURIComponent(q.label)}&tag=${AMAZON_TAG}` }));
 
 const rows = appliances.map((a) => ({ id: a.id, label: a.label, watts: a.watts, hours: a.defaultHours, note: a.note }));
 ---
@@ -17,9 +23,14 @@ const rows = appliances.map((a) => ({ id: a.id, label: a.label, watts: a.watts, 
   </div>
 
   <div class="quick-cta">
-    <button type="button" class="btn btn-secondary" data-quick="capacity-low">{capacityBands[0].label.replace("〜", "")}以下の商品を見る</button>
-    <button type="button" class="btn btn-secondary" data-quick="capacity-1000">1,000Wh以上の商品を見る</button>
-    <button type="button" class="btn btn-secondary" data-quick="power-1500">1,500W以上の商品を見る</button>
+    <span class="quick-pr">PR</span>
+    {
+      quickLinks.map((q) => (
+        <a class="btn btn-secondary" href={q.href} target="_blank" rel="sponsored noopener" data-quick={q.id} data-quick-label={q.label}>
+          {q.label}をAmazonで検索<span aria-hidden="true"> →</span>
+        </a>
+      ))
+    }
   </div>
 
   <div class="calc" id="capacity-calc">
@@ -75,7 +86,7 @@ const rows = appliances.map((a) => ({ id: a.id, label: a.label, watts: a.watts, 
 </section>
 
 <script>
-  import { capacityBands, powerBands, setSelection, trackFilterUse } from "../../../lib/commerce/generatorClient";
+  import { setSelection, trackFilterUse } from "../../../lib/commerce/generatorClient";
 
   const section = document.getElementById("capacity");
   if (section) {
@@ -111,10 +122,6 @@ const rows = appliances.map((a) => ({ id: a.id, label: a.label, watts: a.watts, 
     section.addEventListener("input", update);
     update();
 
-    function goToProducts() {
-      document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-
     // APIは呼ばない。ページに常設しているAmazonの一覧へ誘導し、容量を指定した検索は通常のリンクで行う
     const moreEl = section.querySelector<HTMLAnchorElement>('[data-role="amazon-more"]')!;
     section.addEventListener("input", () => {
@@ -133,20 +140,8 @@ const rows = appliances.map((a) => ({ id: a.id, label: a.label, watts: a.watts, 
       target?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
 
-    section.querySelector('[data-quick="capacity-low"]')?.addEventListener("click", () => {
-      setSelection({ capacity: capacityBands[0] });
-      trackFilterUse("capacity_band", capacityBands[0].label);
-      goToProducts();
-    });
-    section.querySelector('[data-quick="capacity-1000"]')?.addEventListener("click", () => {
-      setSelection({ capacity: { min: 1000, max: null, label: "1,000Wh以上" } });
-      trackFilterUse("capacity_band", "1,000Wh以上");
-      goToProducts();
-    });
-    section.querySelector('[data-quick="power-1500"]')?.addEventListener("click", () => {
-      setSelection({ power: powerBands[3] });
-      trackFilterUse("power_band", powerBands[3].label);
-      goToProducts();
+    section.querySelectorAll<HTMLAnchorElement>("[data-quick]").forEach((a) => {
+      a.addEventListener("click", () => trackFilterUse("capacity_amazon_search", a.dataset.quickLabel ?? ""));
     });
   }
 </script>
@@ -168,6 +163,21 @@ const rows = appliances.map((a) => ({ id: a.id, label: a.label, watts: a.watts, 
     flex-wrap: wrap;
     gap: 0.6rem;
     margin-bottom: 1rem;
+  }
+  .quick-cta .btn {
+    height: auto;
+    min-height: 44px;
+    max-width: 100%;
+    white-space: normal;
+  }
+  .quick-pr {
+    align-self: center;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--color-text-muted);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    padding: 0 0.35rem;
   }
   .calc-table-wrap {
     border: 1px solid var(--color-border);
