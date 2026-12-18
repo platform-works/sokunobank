@@ -1,0 +1,13 @@
+---
+// Amazon主体ページの上段(選び方→Amazonの商品枠→「Amazonでも探す」)。2026-12-18、ユーザー指示。
+import type { AmazonPageSlug } from "../../lib/amazon/pages";
+import AmazonHowTo from "./AmazonHowTo.astro";
+import AmazonMainSection from "./generator/AmazonMainSection.astro";
+import AmazonSearchSection from "./generator/AmazonSearchSection.astro";
+
+const { slug } = Astro.props as { slug: AmazonPageSlug };
+---
+
+<AmazonHowTo slug={slug} />
+<AmazonMainSection slug={slug} />
+<AmazonSearchSection slug={slug} lead="上のAmazon商品のほかに、関連する商品もAmazonの検索結果ページから確認できます。" />

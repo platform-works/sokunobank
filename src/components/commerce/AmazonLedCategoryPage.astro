@@ -1,0 +1,120 @@
+---
+// Amazon主体の汎用カテゴリーページ(2026-12-18、ユーザー指示)。上段はAmazon、下段に従来のYahoo!ショッピング一覧。
+// 共通テンプレート(CommerceCategoryPage.astro)は変更せず、使うコンポーネントはそのまま流用する。
+// 画面に追随するYahoo!のオーバーレイバナー(mobileOverlayHtml)は出さない。
+import Layout from "../../layouts/Layout.astro";
+import Breadcrumbs from "../Breadcrumbs.astro";
+import Disclaimer from "../Disclaimer.astro";
+import FaqSection from "../FaqSection.astro";
+import CommerceFilterPanel from "./CommerceFilterPanel.astro";
+import PickupBrandSection from "./PickupBrandSection.astro";
+import ProductGrid from "./ProductGrid.astro";
+import AmazonTopLink from "./generator/AmazonTopLink.astro";
+import AmazonLead from "./AmazonLead.astro";
+import type { AmazonPageSlug } from "../../lib/amazon/pages";
+import type { CommerceCategoryConfig } from "../../lib/commerce/types";
+
+interface Props {
+  config: CommerceCategoryConfig;
+}
+const { config: c } = Astro.props;
+const slug = c.slug as AmazonPageSlug;
+---
+
+<Layout title={c.pageTitle} description={c.metaDescription}>
+  <Breadcrumbs items={[{ label: "ホーム", href: "/" }, { label: "カテゴリー一覧", href: "/categories/" }, { label: c.name }]} />
+
+  <div class="container">
+    <AmazonTopLink slug={slug} />
+
+    <section class="hero">
+      <h1>{c.h1}</h1>
+      <p class="subheadline">Amazonの商品と、Yahoo!ショッピングの配送地域別の一覧から{c.name}を探せます。</p>
+      <p class="delivery-note">価格・在庫・配送日は変動します。購入前に各ショップの商品ページで最新の情報をご確認ください。</p>
+    </section>
+
+    <AmazonLead slug={slug} />
+
+    <section class="yahoo-block" id="yahoo-block" aria-labelledby="yahoo-block-heading">
+      <h2 id="yahoo-block-heading">Yahoo!ショッピングで探す</h2>
+      <p class="intro">{c.deliveryNote}</p>
+      {
+        c.ads?.pcBannerHtml && (
+          <div class="yahoo-ad">
+            <span class="yahoo-ad-label">PR</span>
+            <div set:html={c.ads.pcBannerHtml} />
+          </div>
+        )
+      }
+
+      <CommerceFilterPanel slug={c.slug} sortOptions={c.sortOptions} />
+
+      <p class="intro">{c.intro}</p>
+
+      <ProductGrid slug={c.slug} apiPath={c.apiPath} />
+
+      <Disclaimer text={c.deliveryNote} />
+    </section>
+
+    {c.popularBrands && c.popularBrands.length > 0 && <PickupBrandSection brands={c.popularBrands} slug={c.slug} />}
+
+    {
+      c.sponsoredSection && c.sponsoredSection.active && (
+        <section class="sponsored-section">
+          <h2>{c.sponsoredSection.heading}</h2>
+          {c.sponsoredSection.body.map((paragraph) => (
+            <p>{paragraph}</p>
+          ))}
+          {c.sponsoredSection.checklist && c.sponsoredSection.checklist.length > 0 && (
+            <>
+              {c.sponsoredSection.checklistHeading && <h3>{c.sponsoredSection.checklistHeading}</h3>}
+              <ul>
+                {c.sponsoredSection.checklist.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </>
+          )}
+          <div class="sponsored-banner">
+            <p class="sponsored-caption">
+              <span class="sponsored-label">PR</span>
+              {c.sponsoredSection.caption}
+            </p>
+            <div class="sponsored-embed" set:html={c.sponsoredSection.bannerHtml} />
+          </div>
+        </section>
+      )
+    }
+
+    {
+      c.seoSections.map((section) => (
+        <section class="seo-section">
+          <h2>{section.heading}</h2>
+          {section.body.map((paragraph) => (
+            <p>{paragraph}</p>
+          ))}
+        </section>
+      ))
+    }
+
+    <FaqSection items={c.faq} />
+  </div>
+</Layout>
+
+<style>
+  .hero { margin-top: 1.5rem; }
+  .hero h1 { margin-bottom: 0.6rem; }
+  .subheadline { font-size: 1.02rem; margin: 0 0 0.4rem; }
+  .delivery-note { font-size: 0.82rem; color: var(--color-text-muted); margin: 0; }
+  .yahoo-block { margin: 2.5rem 0 0; }
+  .yahoo-ad { margin: 0.5rem 0 1rem; max-width: 100%; overflow-x: auto; }
+  .yahoo-ad-label, .sponsored-label { display: inline-block; font-size: 0.68rem; font-weight: 700; color: var(--color-text-muted); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 0 0.35rem; margin-bottom: 0.25rem; }
+  .intro { font-size: 0.88rem; color: var(--color-text-muted); margin: 0.5rem 0 1rem; }
+  .seo-section, .sponsored-section { margin-block: 2.25rem; }
+  .sponsored-section ul { margin: 0 0 1rem; padding-left: 1.2rem; font-size: 0.92rem; }
+  .sponsored-banner { margin-top: 1rem; padding: 0.9rem 1rem 1rem; background: var(--color-bg-soft); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+  .sponsored-caption { margin: 0 0 0.6rem; font-size: 0.8rem; color: var(--color-text-muted); }
+  .sponsored-label { margin-right: 0.5rem; background: var(--color-bg); }
+  /* 広告タグは改変禁止のため縮小せず、枠内を横スクロールさせる */
+  .sponsored-embed { max-width: 100%; overflow-x: auto; }
+</style>

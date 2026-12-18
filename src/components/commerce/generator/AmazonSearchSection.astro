@@ -116,7 +116,46 @@ const projectorItems = [
   },
 ];
 
-const items = slug === "projector" ? projectorItems : slug === "office-chair" ? officeChairItems : slug === "monitor" ? monitorItems : generatorItems;
+// 2026-12-18に追加した7ページ分
+const moreItems: Record<string, typeof generatorItems> = {
+  "printer": [
+    { id: "printer", icon: "box", name: "プリンター・複合機", note: "印刷方式・用紙サイズ・接続方法は、商品ページの仕様欄で確認してください。", keyword: "プリンター 複合機" },
+    { id: "copy-paper", icon: "box", name: "コピー用紙", note: "対応する用紙サイズと厚さを、お使いの機器の仕様とあわせて確認してください。", keyword: "コピー用紙 A4" },
+    { id: "printer-cable", icon: "plug", name: "プリンターケーブル", note: "パソコンと機器の端子の種類、必要な長さを確認して選びます。", keyword: "USBプリンターケーブル" },
+  ],
+  "shredder": [
+    { id: "shredder", icon: "box", name: "シュレッダー", note: "細断方式・同時細断枚数・連続使用時間は、商品ページの仕様欄で確認してください。", keyword: "シュレッダー" },
+    { id: "shredder-care", icon: "box", name: "メンテナンス用品", note: "お使いの機器で使えるかを、機器の説明書と商品ページで確認してください。", keyword: "シュレッダー メンテナンスシート" },
+    { id: "shredder-bag", icon: "box", name: "シュレッダー用ゴミ袋", note: "ダストボックスの大きさに合うサイズかを確認してください。", keyword: "シュレッダー用ゴミ袋" },
+  ],
+  "whiteboard": [
+    { id: "whiteboard", icon: "monitor", name: "脚付きホワイトボード", note: "サイズ・片面か両面か・マグネットの可否は、商品ページの仕様欄で確認してください。", keyword: "ホワイトボード 脚付き" },
+    { id: "marker", icon: "box", name: "ホワイトボードマーカー", note: "色と本数、インクの補充の可否を商品ページで確認してください。", keyword: "ホワイトボードマーカー" },
+    { id: "eraser", icon: "box", name: "イレーザー", note: "大きさと、磁石で貼り付けられるかを商品ページで確認してください。", keyword: "ホワイトボード イレーザー" },
+  ],
+  "office-desk": [
+    { id: "office-desk", icon: "box", name: "オフィスデスク", note: "幅・奥行・高さと、組み立ての要否は、商品ページの仕様欄で確認してください。", keyword: "オフィスデスク" },
+    { id: "cable-tray", icon: "plug", name: "ケーブルトレー", note: "天板の厚さと、取り付け方法が机に合うかを確認してください。", keyword: "ケーブルトレー デスク下" },
+    { id: "desk-mat", icon: "box", name: "デスクマット", note: "机の大きさに合うサイズかを商品ページで確認してください。", keyword: "デスクマット" },
+  ],
+  "orchid": [
+    { id: "orchid", icon: "box", name: "胡蝶蘭(3本立ち)", note: "本数・輪数と立て札(名入れ)の対応は、商品ページで確認してください。", keyword: "胡蝶蘭 3本立ち" },
+    { id: "foliage", icon: "box", name: "観葉植物", note: "大きさと置き場所、立て札の対応を商品ページで確認してください。", keyword: "観葉植物 開店祝い" },
+    { id: "preserved", icon: "box", name: "プリザーブドフラワー", note: "大きさと、名入れ・メッセージの対応を商品ページで確認してください。", keyword: "プリザーブドフラワー 開店祝い" },
+  ],
+  "rice-cooker": [
+    { id: "rice-cooker", icon: "box", name: "炊飯器", note: "炊飯容量・加熱方式・本体サイズは、商品ページの仕様欄で確認してください。", keyword: "炊飯器" },
+    { id: "rice-bin", icon: "box", name: "米びつ", note: "入る量と、置き場所に合う大きさかを商品ページで確認してください。", keyword: "米びつ" },
+    { id: "kitchen-rack", icon: "box", name: "炊飯器の置き台", note: "耐荷重と、炊飯器の寸法に合うかを確認してください。", keyword: "炊飯器ラック スライド棚" },
+  ],
+  "tv": [
+    { id: "tv", icon: "monitor", name: "4Kテレビ", note: "画面サイズ・本体の外形寸法・接続端子は、商品ページの仕様欄で確認してください。", keyword: "4Kテレビ" },
+    { id: "tv-stand", icon: "monitor", name: "テレビスタンド", note: "対応する画面サイズ・VESA規格・耐荷重を商品ページで確認してください。", keyword: "テレビスタンド" },
+    { id: "hdmi-cable", icon: "plug", name: "HDMIケーブル", note: "両方の機器の端子の種類と、必要な長さを確認して選びます。", keyword: "HDMIケーブル" },
+  ],
+};
+
+const items = moreItems[slug] ?? (slug === "projector" ? projectorItems : slug === "office-chair" ? officeChairItems : slug === "monitor" ? monitorItems : generatorItems);
 ---
 
 <section class="amazon-section" id="amazon-search" data-category={slug}>
@@ -187,6 +226,12 @@ const items = slug === "projector" ? projectorItems : slug === "office-chair" ? 
               {item.icon === "footrest" && (
                 <>
                   <path d="M4 10l16-3v4L4 14v-4zM6 14v5M18 11v8" />
+                </>
+              )}
+              {item.icon === "box" && (
+                <>
+                  <path d="M4 8l8-4 8 4v8l-8 4-8-4V8z" />
+                  <path d="M4 8l8 4 8-4M12 12v8" />
                 </>
               )}
               {item.icon === "can" && (

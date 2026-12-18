@@ -1,6 +1,6 @@
 // Creators APIの呼び出し上限(初期値は1秒1回・1日8,640回。超過はHTTP 429)に備えた、サーバー側の短時間キャッシュ。
 // 出典: https://affiliate.amazon.co.jp/creatorsapi/docs/en-us/concepts/api-rates (2026-12-18確認)
-// 運営規約A6は画像以外の商品情報と画像URLの保持を24時間以内まで認めている。ここでは通常10分、
+// 運営規約A6は画像以外の商品情報と画像URLの保持を24時間以内まで認めている。ここでは通常30分(Amazon主体のページが11になったため、2026-12-18に10分から延長)、
 // APIが失敗したときだけ最大1時間まで古い結果を使う(画面には取得時刻を表示する)。ブラウザ側ではキャッシュしない。
 import type { AmazonProduct } from "./types";
 
@@ -9,7 +9,7 @@ export interface AmazonResult {
   fetchedAt: string;
 }
 
-const FRESH_MS = 10 * 60 * 1000;
+const FRESH_MS = 30 * 60 * 1000;
 const STALE_MS = 60 * 60 * 1000;
 
 const memory = new Map<string, AmazonResult>();

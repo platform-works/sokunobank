@@ -1,0 +1,31 @@
+---
+import { HOW_TO_CHOOSE } from "../../lib/amazon/howto";
+
+const { slug } = Astro.props as { slug: string };
+const data = HOW_TO_CHOOSE[slug];
+---
+
+<section class="howto" id="how-to-choose" aria-labelledby="howto-heading">
+  <h2 id="howto-heading">{data.heading}</h2>
+  <ol class="howto-list">
+    {
+      data.steps.map(([title, body], i) => (
+        <li>
+          <h3>{i + 1}. {title}</h3>
+          <p>{body}</p>
+          <a href="#amazon-main">Amazonの商品を見る</a>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .howto { margin: 1.5rem 0 2rem; }
+  .howto h2 { margin: 0 0 0.75rem; }
+  .howto-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.9rem; }
+  .howto-list li { display: flex; flex-direction: column; gap: 0.4rem; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-bg-soft); padding: 1rem 1.1rem; }
+  .howto-list h3 { margin: 0; font-size: 1rem; }
+  .howto-list p { margin: 0; font-size: 0.9rem; color: var(--color-text-muted); }
+  .howto-list a { margin-top: auto; min-height: 44px; display: inline-flex; align-items: center; font-weight: 700; font-size: 0.9rem; color: var(--color-accent-dark); }
+</style>
