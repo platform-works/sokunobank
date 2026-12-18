@@ -20,7 +20,9 @@ export const GET: APIRoute = async (context) => {
 
   const env = ((context.locals as { runtime?: { env?: AmazonEnv } }).runtime?.env ?? {}) as AmazonEnv;
   try {
-    const products = await searchAmazon(env, keyword, {}, 4);
+    // count: イメージ画像用に1件だけ取る場合などに指定(1〜4、既定4)
+    const count = Math.min(4, Math.max(1, Number(context.url.searchParams.get("count")) || 4));
+    const products = await searchAmazon(env, keyword, {}, count);
     return json({ products, fetchedAt: new Date().toISOString() });
   } catch (e) {
     const kind = e instanceof AmazonApiError ? e.kind : "server";

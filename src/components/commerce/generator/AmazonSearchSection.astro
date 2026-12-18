@@ -81,6 +81,12 @@ const items = slug === "monitor" ? monitorItems : generatorItems;
     {
       items.map((item) => (
         <li>
+          {slug === "generator" && (
+            <span class="amazon-example" data-amazon-example={item.id} hidden>
+              <img alt="" width="500" height="500" loading="lazy" />
+              <span class="amazon-example-cap">Amazon掲載の商品例(イメージ)</span>
+            </span>
+          )}
           <span class="icon-badge" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
               {item.icon === "generator" && (
@@ -165,6 +171,29 @@ const items = slug === "monitor" ? monitorItems : generatorItems;
   })();
 </script>
 
+<script is:inline>
+  // Amazonの商品画像を、APIが返すURLのまま1枚だけ表示する(保存・加工しない)。
+  // 画像枠は発電機ページだけに出力される。取得できなければ何も出さず、アイコンのまま。
+  (function () {
+    document.querySelectorAll("[data-amazon-example]").forEach(function (box) {
+      var id = box.getAttribute("data-amazon-example");
+      fetch("/api/amazon/search/?item=" + id + "&count=1", { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          var p = d && d.products && d.products[0];
+          if (!p || !p.imageUrl) return;
+          var img = box.querySelector("img");
+          img.src = p.imageUrl;
+          img.alt = p.name;
+          box.hidden = false;
+          var badge = box.parentNode.querySelector(".icon-badge");
+          if (badge) badge.hidden = true;
+        })
+        .catch(function () {});
+    });
+  })();
+</script>
+
 <style>
   .amazon-section {
     margin: 2rem 0;
@@ -212,6 +241,10 @@ const items = slug === "monitor" ? monitorItems : generatorItems;
   .amazon-list strong {
     display: block;
   }
+  .amazon-example[hidden] { display: none; }
+  .amazon-example { display: block; margin-bottom: 0.6rem; }
+  .amazon-example img { display: block; width: 100%; max-width: 220px; height: auto; aspect-ratio: 1; object-fit: contain; margin: 0 auto; background: #fff; border-radius: var(--radius-md); }
+  .amazon-example-cap { display: block; margin-top: 0.25rem; font-size: 0.72rem; color: var(--color-text-muted); text-align: center; }
   .icon-badge {
     display: inline-flex;
     align-items: center;
