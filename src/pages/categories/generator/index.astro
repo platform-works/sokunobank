@@ -29,6 +29,7 @@ import DisasterGuide from "../../../components/commerce/generator/DisasterGuide.
 import CapacityCalculator from "../../../components/commerce/generator/CapacityCalculator.astro";
 import HowToChoose from "../../../components/commerce/generator/HowToChoose.astro";
 import AmazonMainSection from "../../../components/commerce/generator/AmazonMainSection.astro";
+import AmazonTopLink from "../../../components/commerce/generator/AmazonTopLink.astro";
 import AmazonSearchSection from "../../../components/commerce/generator/AmazonSearchSection.astro";
 import RakutenCredit from "../../../components/commerce/generator/RakutenCredit.astro";
 import SafetyNotice from "../../../components/commerce/generator/SafetyNotice.astro";
@@ -68,6 +69,8 @@ const pageJsonLd = {
 
   <div class="container">
     <GeneratorRuntime slug={c.slug} />
+
+    <AmazonTopLink />
 
     <GeneratorHero
       h1={c.h1}

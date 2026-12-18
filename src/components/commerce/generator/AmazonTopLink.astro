@@ -1,0 +1,69 @@
+---
+// 発電機ページ上部の常設Amazonアソシエイトリンク(2026-12-18、ユーザー指示)。
+// - APIに依存しない通常のリンク(タグ付き)。Creators APIが停止しても表示され続ける。
+// - Amazonのロゴは、アソシエイト・セントラルで配布される公式素材を受け取るまで置かない
+//   (自作・他サイトからの取得・加工は商標ガイドライン違反になり得るため、現状は文字のみ)。
+const links = [
+  { id: "generator", label: "発電機をAmazonで探す", href: "https://www.amazon.co.jp/s?k=%E3%82%A4%E3%83%B3%E3%83%90%E3%83%BC%E3%82%BF%E3%83%BC%E7%99%BA%E9%9B%BB%E6%A9%9F&tag=sokunobank-22" },
+  { id: "power-station", label: "ポータブル電源をAmazonで探す", href: "https://www.amazon.co.jp/s?k=%E3%83%9D%E3%83%BC%E3%82%BF%E3%83%96%E3%83%AB%E9%9B%BB%E6%BA%90&tag=sokunobank-22" },
+  { id: "top", label: "Amazon.co.jpのトップへ", href: "https://www.amazon.co.jp/?tag=sokunobank-22" },
+];
+---
+
+<nav class="amazon-top" aria-label="Amazonで探す">
+  <span class="amazon-top-pr">PR</span>
+  {
+    links.map((l) => (
+      <a class="btn btn-secondary amazon-top-link" href={l.href} target="_blank" rel="sponsored noopener" data-value={l.id}>
+        {l.label}
+        <span aria-hidden="true"> →</span>
+      </a>
+    ))
+  }
+  <p class="amazon-top-note">Amazonのアソシエイトとして、即納バンクは適格販売により収入を得ています。</p>
+</nav>
+
+<script is:inline>
+  (function () {
+    document.querySelectorAll(".amazon-top-link").forEach(function (a) {
+      a.addEventListener("click", function () {
+        if (!window.sokunobankTrackEvent) return;
+        window.sokunobankTrackEvent("generator_usage_outbound", {
+          category: "generator",
+          value: a.dataset.value,
+          link_type: "amazon_top",
+          link_url: a.href,
+          page_path: window.location.pathname,
+        });
+      });
+    });
+  })();
+</script>
+
+<style>
+  .amazon-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-soft);
+  }
+  .amazon-top-pr {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--color-text-muted);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    padding: 0 0.35rem;
+  }
+  .amazon-top-note {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--color-text-muted);
+  }
+</style>
