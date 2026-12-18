@@ -180,7 +180,7 @@ const items = slug === "monitor" ? monitorItems : generatorItems;
     if (!box) return;
     var ids = ["generator", "power-station"];
     Promise.all(ids.map(function (id) {
-      return fetch("/api/amazon/search?item=" + id, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+      return fetch("/api/amazon/search/?item=" + id, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
     })).then(function (rs) {
       var list = document.getElementById("amazon-live-list");
       var at = null, n = 0;
