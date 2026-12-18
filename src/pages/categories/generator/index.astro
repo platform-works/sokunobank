@@ -27,6 +27,7 @@ import GeneratorRuntime from "../../../components/commerce/generator/GeneratorRu
 import TypeComparison from "../../../components/commerce/generator/TypeComparison.astro";
 import DisasterGuide from "../../../components/commerce/generator/DisasterGuide.astro";
 import CapacityCalculator from "../../../components/commerce/generator/CapacityCalculator.astro";
+import AmazonMainSection from "../../../components/commerce/generator/AmazonMainSection.astro";
 import AmazonSearchSection from "../../../components/commerce/generator/AmazonSearchSection.astro";
 import RakutenCredit from "../../../components/commerce/generator/RakutenCredit.astro";
 import SafetyNotice from "../../../components/commerce/generator/SafetyNotice.astro";
@@ -67,34 +68,52 @@ const pageJsonLd = {
   <div class="container">
     <GeneratorRuntime slug={c.slug} />
 
-    <GeneratorHero h1={c.h1} subheadline={c.subheadline} deliveryNote={c.deliveryNote} pcBannerHtml={c.ads?.pcBannerHtml} />
+    <GeneratorHero
+      h1={c.h1}
+      subheadline={c.subheadline}
+      deliveryNote="価格・在庫・配送日は変動します。購入前にAmazonの商品ページで最新の情報をご確認ください。"
+    />
 
-    <LandingBanner slug={c.slug} />
+    <AmazonMainSection />
 
-    <StepSelector slug={c.slug}>
-      <EnvironmentGuide slot="spec-extra" />
-    </StepSelector>
+    <AmazonSearchSection lead="上のAmazon商品のほかに、関連する用品もAmazonの検索結果ページから確認できます。" />
 
-    <UrgentProductsSection slug={c.slug} apiPath={c.apiPath} />
+    <section class="yahoo-block" id="yahoo-block" aria-labelledby="yahoo-block-heading">
+      <h2 id="yahoo-block-heading" class="products-heading">Yahoo!ショッピングで探す</h2>
+      {
+        c.ads?.pcBannerHtml && (
+          <div class="yahoo-ad">
+            <span class="yahoo-ad-label">PR</span>
+            <div set:html={c.ads.pcBannerHtml} />
+          </div>
+        )
+      }
 
-    <section id="products" class="products-section">
-      <h2 class="products-heading">商品比較・絞り込み</h2>
+      <LandingBanner slug={c.slug} />
 
-      <details class="filter-toggle" open>
-        <summary class="filter-toggle-summary">条件を絞り込む</summary>
-        <div class="filter-toggle-body">
-          <CommerceFilterPanel slug={c.slug} sortOptions={c.sortOptions} hideDelivery />
-        </div>
-      </details>
+      <StepSelector slug={c.slug}>
+        <EnvironmentGuide slot="spec-extra" />
+      </StepSelector>
 
-      <p class="intro">{c.intro}</p>
+      <UrgentProductsSection slug={c.slug} apiPath={c.apiPath} />
 
-      <ProductGrid slug={c.slug} apiPath={c.apiPath} variant="generator" />
+      <section id="products" class="products-section">
+        <h2 class="products-heading">商品比較・絞り込み</h2>
 
-      <Disclaimer text={c.deliveryNote} />
+        <details class="filter-toggle" open>
+          <summary class="filter-toggle-summary">条件を絞り込む</summary>
+          <div class="filter-toggle-body">
+            <CommerceFilterPanel slug={c.slug} sortOptions={c.sortOptions} hideDelivery />
+          </div>
+        </details>
+
+        <p class="intro">{c.intro}</p>
+
+        <ProductGrid slug={c.slug} apiPath={c.apiPath} variant="generator" />
+
+        <Disclaimer text={c.deliveryNote} />
+      </section>
     </section>
-
-    <AmazonSearchSection />
 
     {
       c.popularBrands && c.popularBrands.length > 0 && (
@@ -164,6 +183,22 @@ const pageJsonLd = {
 </script>
 
 <style>
+  .yahoo-block {
+    margin: 2.5rem 0 0;
+  }
+  .yahoo-ad {
+    margin: 0.5rem 0 1rem;
+  }
+  .yahoo-ad-label {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--color-text-muted);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    padding: 0 0.35rem;
+    margin-bottom: 0.25rem;
+  }
   .products-section {
     margin: 2rem 0;
   }
