@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { AmazonApiError } from "../../../lib/amazon/types";
 import { searchAmazon, type AmazonEnv } from "../../../lib/amazon/client";
+import { cachedAmazonSearch } from "../../../lib/amazon/cache";
 import { AMAZON_SEARCH_ITEMS } from "../../../lib/amazon/keywords";
 
 // 許可リスト(keywords.ts)の項目だけ検索できる動的ルート。商品データはキャッシュしない
@@ -22,10 +23,14 @@ export const GET: APIRoute = async (context) => {
   try {
     // count: 件数(1〜6、既定6)。イメージ画像用に1件だけ取る場合などに指定
     const count = Math.min(6, Math.max(1, Number(context.url.searchParams.get("count")) || 6));
-    const products = await searchAmazon(env, keyword, {}, count);
-    return json({ products, fetchedAt: new Date().toISOString() });
+    // 件数に関係なく10件で取得して共有する(呼び出し上限の節約。画像用の1件と商品一覧が同じ結果を使う)
+    const result = await cachedAmazonSearch(keyword, () => searchAmazon(env, keyword, {}, 10));
+    const products = result.products.slice(0, count);
+    return json({ products, fetchedAt: result.fetchedAt });
   } catch (e) {
     const kind = e instanceof AmazonApiError ? e.kind : "server";
+    // Workersのログで呼び出し上限(rate_limited)などを確認できるようにする。認証情報は含めない
+    console.warn(`[amazon-api] ${kind}`);
     return json({ products: [], error: kind }, 502);
   }
 };

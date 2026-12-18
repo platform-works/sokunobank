@@ -43,3 +43,22 @@ describe("amazon client", () => {
     expect(normalizeItem({ ...item, detailPageURL: "https://evil.example/x" })!.detailPageUrl).toBeNull();
   });
 });
+
+import { cachedAmazonSearch, resetAmazonCache } from "../src/lib/amazon/cache";
+
+describe("呼び出し上限対策のキャッシュ", () => {
+  it("10分以内は再取得せず、同時呼び出しは1回にまとめ、失敗時は1時間以内の結果を使う", async () => {
+    resetAmazonCache();
+    let t = Date.parse("2026-12-18T00:00:00Z");
+    const load = vi.fn(async () => []);
+    await Promise.all([cachedAmazonSearch("k", load, () => t), cachedAmazonSearch("k", load, () => t)]);
+    t += 5 * 60_000;
+    await cachedAmazonSearch("k", load, () => t);
+    expect(load).toHaveBeenCalledTimes(1);
+    const fail = async () => { throw new Error("429"); };
+    t += 20 * 60_000;
+    await expect(cachedAmazonSearch("k", fail, () => t)).resolves.toMatchObject({ fetchedAt: "2026-12-18T00:00:00.000Z" });
+    t += 60 * 60_000;
+    await expect(cachedAmazonSearch("k", fail, () => t)).rejects.toThrow("429");
+  });
+});

@@ -37,27 +37,8 @@ const sections = [
 
 <script is:inline>
   (function () {
-    var status = document.getElementById("am-status");
-    var note = document.getElementById("am-note");
-    var ids = ["generator", "power-station"];
-    function track(type, value, url, text) {
-      if (!window.sokunobankTrackEvent) return;
-      window.sokunobankTrackEvent("generator_usage_outbound", {
-        category: "generator", value: value, link_type: type, link_url: url, link_text: text || undefined, page_path: window.location.pathname,
-      });
-    }
-    Promise.all(ids.map(function (id) {
-      return fetch("/api/amazon/search/?item=" + id, { cache: "no-store" })
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .catch(function () { return null; });
-    })).then(function (rs) {
-      var at = null, total = 0;
-      rs.forEach(function (d, i) {
-        if (!d || !d.products) return;
-        at = at || d.fetchedAt;
-        var list = document.querySelector('[data-am-list="' + ids[i] + '"]');
-        d.products.forEach(function (p) {
-          if (!p.detailPageUrl || p.price == null) return;
+    // 商品カードの生成
+    window.sokunobankAmazonCard = function (p) {
           var li = document.createElement("li");
           function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
           var a = document.createElement("a");
@@ -87,7 +68,31 @@ const sections = [
             detailsEl.appendChild(ul);
           }
           a.appendChild(el("span", "am-go", "Amazonで詳細を見る →"));
-          li.appendChild(a); if (detailsEl) li.appendChild(detailsEl); list.appendChild(li); total++;
+          li.appendChild(a); if (detailsEl) li.appendChild(detailsEl);
+          return li;
+    };
+    var status = document.getElementById("am-status");
+    var note = document.getElementById("am-note");
+    var ids = ["generator", "power-station"];
+    function track(type, value, url, text) {
+      if (!window.sokunobankTrackEvent) return;
+      window.sokunobankTrackEvent("generator_usage_outbound", {
+        category: "generator", value: value, link_type: type, link_url: url, link_text: text || undefined, page_path: window.location.pathname,
+      });
+    }
+    Promise.all(ids.map(function (id) {
+      return fetch("/api/amazon/search/?item=" + id, { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; });
+    })).then(function (rs) {
+      var at = null, total = 0;
+      rs.forEach(function (d, i) {
+        if (!d || !d.products) return;
+        at = at || d.fetchedAt;
+        var list = document.querySelector('[data-am-list="' + ids[i] + '"]');
+        d.products.forEach(function (p) {
+          if (!p.detailPageUrl || p.price == null) return;
+          list.appendChild(window.sokunobankAmazonCard(p)); total++;
         });
         if (list.children.length) document.querySelector('[data-am-group="' + ids[i] + '"]').hidden = false;
       });
@@ -109,7 +114,7 @@ const sections = [
   })();
 </script>
 
-<style>
+<style is:global>
   .amazon-main { margin: 1.5rem 0 2rem; }
   .am-heading { display: flex; align-items: center; gap: 0.5rem; }
   .am-heading h2 { margin: 0; }
@@ -118,21 +123,21 @@ const sections = [
   .am-group { margin: 1.25rem 0; }
   .am-group h3 { margin: 0 0 0.6rem; }
   .am-list { list-style: none; margin: 0 0 0.75rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); align-items: start; gap: 1rem; }
-  .am-list li { border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 1rem; background: var(--color-bg);  display: flex; flex-direction: column; gap: 0.5rem; }
-  .am-list :global(a) { display: flex; flex-direction: column; gap: 0.5rem; flex: 1; color: inherit; text-decoration: none; }
-  .am-list :global(.am-img) { display: block; background: #fff; border-radius: var(--radius-md); }
-  .am-list :global(img) { display: block; margin: 0 auto; width: 100%; max-width: 300px; height: auto; aspect-ratio: 1; object-fit: contain; }
-  .am-list :global(.am-brand) { font-size: 0.78rem; font-weight: 700; color: var(--color-text-muted); letter-spacing: 0.02em; }
-  .am-list :global(.am-name) { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: 0.92rem; font-weight: 600; line-height: 1.5; }
-  .am-list :global(.am-price) { font-size: 1.3rem; }
-  .am-list :global(.am-chips) { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-  .am-list :global(.am-chip) { font-size: 0.76rem; padding: 0.1rem 0.5rem; border-radius: 999px; border: 1px solid var(--color-border); color: var(--color-text-muted); }
-  .am-list :global(.am-chip-ok) { background: var(--color-accent-soft); color: var(--color-accent-dark); border-color: transparent; font-weight: 700; }
-  .am-list :global(.am-chip-pt) { color: var(--color-text); }
-  .am-list :global(.am-seller) { font-size: 0.78rem; color: var(--color-text-muted); }
-  .am-list :global(.am-features) { font-size: 0.84rem; border-top: 1px solid var(--color-border); padding-top: 0.5rem; }
-  .am-list :global(.am-features summary) { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 700; font-size: 0.84rem; color: var(--color-accent-dark); }
-  .am-list :global(.am-features ul) { margin: 0; padding-left: 1.1rem; }
-  .am-list :global(.am-features li) { display: list-item; border: 0; padding: 0; margin: 0 0 0.2rem; background: none; }
-  .am-list :global(.am-go) { margin-top: auto; padding-top: 0.5rem; color: var(--color-accent-dark); font-weight: 700; font-size: 0.88rem; }
+  .am-list > li { border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 1rem; background: var(--color-bg);  display: flex; flex-direction: column; gap: 0.5rem; }
+  .am-list a { display: flex; flex-direction: column; gap: 0.5rem; flex: 1; color: inherit; text-decoration: none; }
+  .am-list .am-img { display: block; background: #fff; border-radius: var(--radius-md); }
+  .am-list img { display: block; margin: 0 auto; width: 100%; max-width: 300px; height: auto; aspect-ratio: 1; object-fit: contain; }
+  .am-list .am-brand { font-size: 0.78rem; font-weight: 700; color: var(--color-text-muted); letter-spacing: 0.02em; }
+  .am-list .am-name { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: 0.92rem; font-weight: 600; line-height: 1.5; }
+  .am-list .am-price { font-size: 1.3rem; }
+  .am-list .am-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .am-list .am-chip { font-size: 0.76rem; padding: 0.1rem 0.5rem; border-radius: 999px; border: 1px solid var(--color-border); color: var(--color-text-muted); }
+  .am-list .am-chip-ok { background: var(--color-accent-soft); color: var(--color-accent-dark); border-color: transparent; font-weight: 700; }
+  .am-list .am-chip-pt { color: var(--color-text); }
+  .am-list .am-seller { font-size: 0.78rem; color: var(--color-text-muted); }
+  .am-list .am-features { font-size: 0.84rem; border-top: 1px solid var(--color-border); padding-top: 0.5rem; }
+  .am-list .am-features summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 700; font-size: 0.84rem; color: var(--color-accent-dark); }
+  .am-list .am-features ul { margin: 0; padding-left: 1.1rem; }
+  .am-list .am-features li { display: list-item; border: 0; padding: 0; margin: 0 0 0.2rem; background: none; }
+  .am-list .am-go { margin-top: auto; padding-top: 0.5rem; color: var(--color-accent-dark); font-weight: 700; font-size: 0.88rem; }
 </style>

@@ -4,15 +4,16 @@ import { AMAZON_TAG } from "../commerce/amazonLink";
 // Amazon Creators API(日本)のサーバー側クライアント。
 // 認証: OAuth2 client_credentials(Credential ID/Secret)→ Bearerトークン(有効3600秒、メモリ内のみキャッシュ)。
 // 商品データ(価格等)はキャッシュを永続化しない。認証情報はログ・エラーメッセージに出さない。
+// 呼び出し上限: 初期値1秒1回・1日8,640回(concepts/api-rates、2026-12-18確認)。
 // 仕様根拠: https://affiliate.amazon.co.jp/creatorsapi/docs/en-us/get-started/using-curl
-// 未確認: searchItemsのパス(/catalog/v1/searchItems は推測)、getItems応答のキー名(itemResults / itemsResult 両表記あり)、TPS上限。
+// 未確認: searchItemsのパス(/catalog/v1/searchItems は推測)、getItems応答のキー名(itemResults / itemsResult 両表記あり)。
 
 export const TOKEN_ENDPOINT = "https://api.amazon.co.jp/auth/o2/token";
 export const API_BASE = "https://creatorsapi.amazon";
 export const MARKETPLACE = "www.amazon.co.jp";
 const TIMEOUT_MS = 8000;
 const MAX_RETRIES = 2;
-const MIN_INTERVAL_MS = 1100; // TPS上限が未確認のため控えめに保つ
+const MIN_INTERVAL_MS = 1100; // 初期上限の1秒1回を超えない間隔
 
 export interface AmazonEnv {
   AMAZON_CREATORS_CREDENTIAL_ID?: string;
@@ -136,9 +137,9 @@ async function call(env: AmazonEnv, path: string, payload: Record<string, unknow
 
   for (let attempt = 0; ; attempt++) {
     const bearer = await getToken(env, doFetch, now);
-    const wait = lastCallAt + MIN_INTERVAL_MS - now();
-    if (wait > 0) await sleep(wait);
-    lastCallAt = now();
+    const slot = Math.max(now(), lastCallAt + MIN_INTERVAL_MS);
+    lastCallAt = slot;
+    if (slot > now()) await sleep(slot - now());
 
     let res: Response;
     try {

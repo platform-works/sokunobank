@@ -64,7 +64,9 @@ const rows = appliances.map((a) => ({ id: a.id, label: a.label, watts: a.watts, 
     <div class="calc-result" aria-live="polite">
       <p class="result-main">必要容量の目安:<strong data-role="wh">約 — Wh</strong></p>
       <p class="result-sub">同時に使う機器の合計出力の目安:<strong data-role="w">約 — W</strong></p>
-      <button type="button" class="btn btn-primary" data-role="apply" disabled>この容量以上の商品を見る</button>
+      <button type="button" class="btn btn-primary" data-role="apply" disabled>下のAmazonポータブル電源一覧を見る</button>
+      <a class="btn btn-secondary" data-role="amazon-more" target="_blank" rel="sponsored noopener" hidden>この容量をAmazonで検索 →</a>
+      <p class="calc-pr-note">PR・Amazonの検索結果には、この容量に満たない商品も含まれます。容量と定格出力は商品ページで確認してください。</p>
     </div>
     <p class="calc-caution">
       あくまで目安です。変換ロス等のため、表示されているバッテリー容量のすべてを使えるわけではありません。余裕を持った容量・出力の機種を選んでください。機器の消費電力は銘板・取扱説明書で確認できます。
@@ -113,11 +115,22 @@ const rows = appliances.map((a) => ({ id: a.id, label: a.label, watts: a.watts, 
       document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
+    // APIは呼ばない。ページに常設しているAmazonの一覧へ誘導し、容量を指定した検索は通常のリンクで行う
+    const moreEl = section.querySelector<HTMLAnchorElement>('[data-role="amazon-more"]')!;
+    section.addEventListener("input", () => {
+      moreEl.hidden = lastWh <= 0;
+      if (lastWh > 0) moreEl.href = "https://www.amazon.co.jp/s?k=" + encodeURIComponent("ポータブル電源 " + lastWh + "Wh") + "&tag=sokunobank-22";
+    });
+    moreEl.addEventListener("click", () => trackFilterUse("capacity_amazon_search", lastWh + "Wh"));
+
     applyBtn?.addEventListener("click", () => {
       if (lastWh <= 0) return;
-      setSelection({ capacity: { min: lastWh, max: null, label: `${lastWh.toLocaleString("ja-JP")}Wh以上(計算結果)` } });
-      trackFilterUse("capacity_calculator", `${lastWh}Wh`);
-      goToProducts();
+      // 下段のYahoo!一覧にも同じ条件を反映する(移動はしない)
+      setSelection({ capacity: { min: lastWh, max: null, label: lastWh.toLocaleString("ja-JP") + "Wh以上(計算結果)" } });
+      trackFilterUse("capacity_calculator", lastWh + "Wh");
+      const group = document.querySelector<HTMLElement>('[data-am-group="power-station"]');
+      const target = group && !group.hidden ? group : document.getElementById("amazon-main");
+      target?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
 
     section.querySelector('[data-quick="capacity-low"]')?.addEventListener("click", () => {
@@ -219,6 +232,14 @@ const rows = appliances.map((a) => ({ id: a.id, label: a.label, watts: a.watts, 
   .calc-result .btn[disabled] {
     opacity: 0.5;
     cursor: not-allowed;
+  }
+  .calc-pr-note {
+    flex-basis: 100%;
+    font-size: 0.78rem !important;
+    color: var(--color-text-muted);
+  }
+  .calc-result .btn[hidden] {
+    display: none;
   }
   .calc-caution {
     margin: 0.6rem 0 0;
