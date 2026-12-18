@@ -27,6 +27,7 @@ import GeneratorRuntime from "../../../components/commerce/generator/GeneratorRu
 import TypeComparison from "../../../components/commerce/generator/TypeComparison.astro";
 import DisasterGuide from "../../../components/commerce/generator/DisasterGuide.astro";
 import CapacityCalculator from "../../../components/commerce/generator/CapacityCalculator.astro";
+import HowToChoose from "../../../components/commerce/generator/HowToChoose.astro";
 import AmazonMainSection from "../../../components/commerce/generator/AmazonMainSection.astro";
 import AmazonSearchSection from "../../../components/commerce/generator/AmazonSearchSection.astro";
 import RakutenCredit from "../../../components/commerce/generator/RakutenCredit.astro";
@@ -73,6 +74,8 @@ const pageJsonLd = {
       subheadline={c.subheadline}
       deliveryNote="価格・在庫・配送日は変動します。購入前にAmazonの商品ページで最新の情報をご確認ください。"
     />
+
+    <HowToChoose />
 
     <AmazonMainSection />
 

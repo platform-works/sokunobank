@@ -1,0 +1,48 @@
+---
+// ページ上部の「発電機の選び方」(2026-12-18、ユーザー指示)。詳しい解説は下の各セクションにあり、ここは要点と導線だけ。
+// 事実は既存の出典確認済みコンテンツ(generatorContent.tsの安全情報・消費電力の目安)の範囲に限る。推測の数値は足さない。
+---
+
+<section class="howto" id="how-to-choose" aria-labelledby="howto-heading">
+  <h2 id="howto-heading">発電機の選び方(3つの確認)</h2>
+  <ol class="howto-list">
+    <li>
+      <h3>1. 使う場所で種類を決める</h3>
+      <p>屋内で使うなら、排気を出さないポータブル電源(バッテリー式)です。ガソリン・カセットガスの発電機は、屋内・車内・テント内では使えません(一酸化炭素中毒のおそれ。出典:NITE・消費者庁)。</p>
+      <a href="#difference">種類の違いを見る</a>
+    </li>
+    <li>
+      <h3>2. 必要な出力(W)を確認する</h3>
+      <p>同時に使う機器の消費電力を合計し、それを上回る定格出力の機種を選びます。目安は冷蔵庫(450Lクラス)250W、電気ケトル1,300W、電子レンジ500〜1,500W。実際の値は機器の銘板・取扱説明書で確認してください。</p>
+      <a href="#disaster">家電の消費電力の目安を見る</a>
+    </li>
+    <li>
+      <h3>3. 使う時間から容量を考える</h3>
+      <p>ポータブル電源は容量(Wh)、エンジン式は燃料と連続運転時間の表記で、使いたい時間に足りるかを確認します。</p>
+      <a href="#capacity">必要容量を計算する</a>
+    </li>
+  </ol>
+</section>
+
+<script is:inline>
+  // スマホでは解説が折りたたまれているため、リンク先を含むdetailsを開いてから移動させる
+  (function () {
+    document.querySelectorAll('#how-to-choose a[href^="#"]').forEach(function (a) {
+      a.addEventListener("click", function () {
+        var target = document.getElementById(a.getAttribute("href").slice(1));
+        var fold = target && target.closest("details");
+        if (fold) fold.open = true;
+      });
+    });
+  })();
+</script>
+
+<style>
+  .howto { margin: 1.5rem 0 2rem; }
+  .howto h2 { margin: 0 0 0.75rem; }
+  .howto-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.9rem; }
+  .howto-list li { display: flex; flex-direction: column; gap: 0.4rem; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-bg-soft); padding: 1rem 1.1rem; }
+  .howto-list h3 { margin: 0; font-size: 1rem; }
+  .howto-list p { margin: 0; font-size: 0.9rem; color: var(--color-text-muted); }
+  .howto-list a { margin-top: auto; min-height: 44px; display: inline-flex; align-items: center; font-weight: 700; font-size: 0.9rem; color: var(--color-accent-dark); }
+</style>
