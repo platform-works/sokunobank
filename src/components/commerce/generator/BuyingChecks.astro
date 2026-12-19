@@ -1,0 +1,56 @@
+---
+// 「買って後悔しないための確認」(2026-12-19追加)。内容と出典は generatorContent.ts の buyingChecks。
+// 商品枠までの距離を延ばさないよう、各項目は閉じた状態で見出しだけ並べる。
+import { BUYING_CHECKS_CONFIRMED_ON, buyingChecks, buyingCheckSources } from "../../../lib/commerce/generatorContent";
+---
+
+<section class="bc" id="buying-checks" aria-labelledby="bc-heading">
+  <h2 id="bc-heading">買って後悔しないための確認</h2>
+  <p class="bc-lead">届いてから困らないように、注文前に当てはまる項目を開いて確認してください。</p>
+  <div class="bc-list">
+    {
+      buyingChecks.map((c) => (
+        <details class="bc-item" id={`check-${c.id}`}>
+          <summary>{c.regret}</summary>
+          <ul>
+            {c.checks.map((text) => (
+              <li>{text}</li>
+            ))}
+          </ul>
+          <p class="bc-src">出典:{c.source}</p>
+        </details>
+      ))
+    }
+  </div>
+  <p class="bc-foot">確認日 {BUYING_CHECKS_CONFIRMED_ON}。仕様と使い方は、製品ごとの取扱説明書に従ってください。</p>
+  <details class="bc-sources">
+    <summary>参照した情報源</summary>
+    <ul>
+      {
+        buyingCheckSources.map((s) => (
+          <li>
+            {s.org}「<a href={s.url} target="_blank" rel="noopener">{s.title}</a>」
+          </li>
+        ))
+      }
+    </ul>
+  </details>
+</section>
+
+<style>
+  .bc { margin: 2rem 0; }
+  .bc h2 { margin: 0 0 0.3rem; }
+  .bc-lead { margin: 0 0 0.75rem; font-size: 0.88rem; color: var(--color-text-muted); }
+  .bc-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0.6rem; align-items: start; }
+  .bc-item { border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-bg); padding: 0 1rem; }
+  .bc-item summary { cursor: pointer; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-weight: 700; font-size: 0.92rem; }
+  .bc-item summary::after { content: "＋"; color: var(--color-accent-dark); }
+  .bc-item[open] summary::after { content: "−"; }
+  .bc-item ul { margin: 0 0 0.5rem; padding-left: 1.1rem; font-size: 0.88rem; }
+  .bc-item li { margin-bottom: 0.4rem; }
+  .bc-src { margin: 0 0 0.75rem; font-size: 0.76rem; color: var(--color-text-muted); }
+  .bc-foot { margin: 0.6rem 0 0; font-size: 0.82rem; color: var(--color-text-muted); }
+  .bc-sources { font-size: 0.8rem; color: var(--color-text-muted); }
+  .bc-sources summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+  .bc-sources ul { margin: 0; padding-left: 1.1rem; }
+</style>

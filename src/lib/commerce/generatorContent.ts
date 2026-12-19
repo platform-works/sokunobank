@@ -3,8 +3,8 @@
 // (推測・一般知識での補完は禁止)。確認日は CONFIRMED_ON。出典を変更・追加する場合は
 // 実際にページを取得して本文を確認してから更新すること。
 
-export const CONTENT_UPDATED_ON = "2026-09-30";
-export const CONTENT_UPDATED_LABEL = "2026年9月30日";
+export const CONTENT_UPDATED_ON = "2026-12-19";
+export const CONTENT_UPDATED_LABEL = "2026年12月19日";
 export const SOURCES_CONFIRMED_ON = "2026-09-30";
 
 export function yahooSearchUrl(query: string): string {
@@ -300,4 +300,93 @@ export const applianceSources: ApplianceSource[] = [
   { org: "大阪ガス", title: "電気毛布の電気代はいくら?", url: "https://home.osakagas.co.jp/column/electricity/appliance-cost/electric-blanket-electricity-bill/" },
   { org: "タイガー魔法瓶", title: "蒸気レス電気ケトル PCK-A081", url: "https://www.tiger-corporation.com/ja/jpn/product/kettle-pot/pck-a1/" },
   { org: "シャープ", title: "冷蔵庫 よくあるご質問(停電&省電力)", url: "https://cs.sharp.co.jp/faq/qa?qid=161662" },
+];
+
+// 「買って後悔しないための確認」(2026-12-19追加)。各項目は、下の出典ページの本文を2026-12-19に取得して
+// 確認した内容だけ。購入者の体験談や「よくある失敗の割合」のような根拠のない内容は足さない。
+export const BUYING_CHECKS_CONFIRMED_ON = "2026-12-19";
+
+export interface BuyingCheck {
+  id: string;
+  /** 避けたい失敗(見出し) */
+  regret: string;
+  /** 注文前に確認すること */
+  checks: string[];
+  source: string;
+}
+
+export const buyingChecks: BuyingCheck[] = [
+  {
+    id: "startup",
+    regret: "つないだ家電が動かない",
+    checks: [
+      "機器の消費電力(W)だけでなく起動電力(W)を確認します。起動時に消費電力の1.1〜5.0倍の起動電力が必要な電気機器があります。",
+      "複数の機器をつなぐ場合は、起動電力の合計よりも大きな出力の発電機を選びます。",
+      "延長コードを使う場合は、コードの長さ・太さによる電圧降下も考えて選びます。",
+    ],
+    source: "本田技研工業(Honda)公式",
+  },
+  {
+    id: "inverter",
+    regret: "パソコンなどの機器に使えるか分からない",
+    checks: ["パソコンやマイコン制御の電気機器を使いたい場合は、インバーター発電機が推奨されています。"],
+    source: "本田技研工業(Honda)公式",
+  },
+  {
+    id: "place",
+    regret: "エンジン式を買ったが、使える場所がない",
+    checks: [
+      "エンジン式の発電機は、屋内や、換気が悪く排ガスがこもる場所(物置・倉庫・自動車内・テント内など)では使えません。",
+      "屋外で使う場合も、排ガスが屋内に入らない位置と風向きが必要です。注文前に置き場所を決めておきます。",
+      "そうした場所がない場合は、バッテリー式のポータブル電源が候補になります。",
+    ],
+    source: "NITE",
+  },
+  {
+    id: "fuel",
+    regret: "燃料を用意・保管できない",
+    checks: [
+      "ガソリンはポリタンクで持ち運べません。金属製のガソリン携行缶を使います。セルフ式のガソリンスタンドでは、携行缶に給油できません。",
+      "携行缶でガソリンを買うときは、本人確認と使用目的の確認があります。",
+      "ガソリンの保管は極力控え、必要な場合も最低限の量にするよう案内している自治体があります。お住まいの地域の案内を確認してください。",
+    ],
+    source: "本田技研工業(Honda)公式・さいたま市",
+  },
+  {
+    id: "storage",
+    regret: "いざという時に動かない",
+    checks: [
+      "携帯発電機もポータブル電源も、定期的に動作確認と操作方法の確認をします。",
+      "ガソリン発電機を長期間使わないときは、燃料タンクとキャブレターなどの燃料を抜き、風通しが良く湿気の少ない場所で保管します。手順は取扱説明書に従ってください。",
+    ],
+    source: "国民生活センター・本田技研工業(Honda)公式",
+  },
+  {
+    id: "support",
+    regret: "安さで選んで、故障や異常のときに連絡できない",
+    checks: [
+      "ポータブル電源などリチウムイオン電池を使う製品は、販売元の連絡先と、日本語でのサポートがあるかを確認します。",
+      "他の類似製品と比べて極端に安くないか、リコール情報が出ていないかを確認します。",
+    ],
+    source: "NITE",
+  },
+  {
+    id: "disposal",
+    regret: "使わなくなっても捨てられない",
+    checks: [
+      "購入時に廃棄方法も確認します(メーカー回収の有無、自治体の回収方法など)。",
+      "リチウムイオン電池を使う製品は、燃えるごみや不燃ごみなどの一般ごみに混ぜないでください。分解もしないでください。",
+    ],
+    source: "NITE",
+  },
+];
+
+export const buyingCheckSources: SafetySource[] = [
+  { org: "本田技研工業(Honda)", title: "はじめての発電機選び", url: "https://www.honda.co.jp/generator/choice/point/" },
+  { org: "本田技研工業(Honda)", title: "発電機をご利用の際の注意事項", url: "https://www.honda.co.jp/generator/guide/" },
+  { org: "本田技研工業(Honda)", title: "発電機かんたんガイド(保管方法)", url: "https://www.honda.co.jp/generator/special/gasoline/storage.html" },
+  { org: "NITE", title: "カセットボンベ使用機器、携帯発電機の事故", url: "https://www.nite.go.jp/jiko/chuikanki/mailmagazin/2025fy/vol485_250922.html" },
+  { org: "NITE", title: "リチウムイオン電池搭載製品の事故", url: "https://www.nite.go.jp/jiko/chuikanki/mailmagazin/2026fy/vol506_260807.html" },
+  { org: "国民生活センター", title: "災害時にも活躍 携帯発電機やポータブル電源の取り扱いに注意", url: "https://www.kokusen.go.jp/mimamori/mj_mailmag/mj-shinsen519.html" },
+  { org: "さいたま市", title: "ガソリンの保管・取扱い", url: "https://www.city.saitama.lg.jp/001/011/014/010/001/p032890.html" },
 ];
