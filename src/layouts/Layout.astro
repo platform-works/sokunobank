@@ -149,21 +149,50 @@ const organizationJsonLd = {
       window.sokunobankTrackOutboundClick = function (params) {
         var merged = Object.assign({}, sokunobankGetAttribution(), params);
         window.sokunobankTrackEvent("outbound_product_click", merged);
-        if (typeof ytag === "function") {
-          // LINEヤフー広告のコンバージョン測定タグ(2026-09-27発行、コンバージョン測定の目的:
-          // 「離脱クリック」)。config内の値(yahoo_conversion_id等)は管理画面発行時のまま
-          // 一切変更していない。呼び出しタイミングだけをページ読み込み時からクリック時に
-          // 変更している(コンバージョン種別が「離脱クリック」のため、この対応が正しい)。
-          ytag({
-            type: "yss_conversion",
-            config: {
-              yahoo_conversion_id: "1001413776",
-              yahoo_conversion_label: "ZcvJCPGzwYcdEPD7tehE",
-              yahoo_conversion_value: "0",
-            },
-          });
-        }
+        window.sokunobankFireOutboundConversion();
       };
+
+      // LINEヤフー広告のコンバージョン測定タグ(2026-09-27発行、コンバージョン測定の目的:
+      // 「離脱クリック」)。config内の値(yahoo_conversion_id等)は管理画面発行時のまま
+      // 一切変更していない。呼び出しタイミングだけをページ読み込み時からクリック時に
+      // 変更している(コンバージョン種別が「離脱クリック」のため、この対応が正しい)。
+      // 同じクリックで2か所(上の関数と下のAmazonリンク監視)から呼ばれるので、1秒以内は1回にする。
+      var sokunobankLastConversionAt = 0;
+      window.sokunobankFireOutboundConversion = function () {
+        if (typeof ytag !== "function") return;
+        var now = Date.now();
+        if (now - sokunobankLastConversionAt < 1000) return;
+        sokunobankLastConversionAt = now;
+        ytag({
+          type: "yss_conversion",
+          config: {
+            yahoo_conversion_id: "1001413776",
+            yahoo_conversion_label: "ZcvJCPGzwYcdEPD7tehE",
+            yahoo_conversion_value: "0",
+          },
+        });
+      };
+
+      // Amazonアソシエイトのリンク(tag=sokunobank-22)への離脱は、置き場所やJSで後から
+      // 追加されたかに関係なく、ここでまとめてコンバージョンにする。リンクは変更せず、
+      // 遷移も止めない。GA4のイベントは各部品側の既存のものをそのまま使う。
+      (function () {
+        function onAmazonClick(e) {
+          if (e.type === "auxclick" && e.button !== 1) return; // 中クリック(新しいタブ)のみ
+          var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+          if (!a) return;
+          try {
+            var u = new URL(a.href);
+            if (u.hostname !== "www.amazon.co.jp" && u.hostname !== "amazon.co.jp") return;
+            if (u.searchParams.get("tag") !== "sokunobank-22") return;
+          } catch (err) {
+            return;
+          }
+          window.sokunobankFireOutboundConversion();
+        }
+        document.addEventListener("click", onAmazonClick, true);
+        document.addEventListener("auxclick", onAmazonClick, true);
+      })();
 
       // Up-T(オリジナルプリント)送客LPの「Up-Tへ進むボタン」クリックを、LINEヤフー広告の
       // 離脱クリックCVとして計測する。Yahoo!ショッピング用(上のラベル)とは別のコンバージョンで、
@@ -187,7 +216,7 @@ const organizationJsonLd = {
     <!--
       LINEヤフー広告 Yahoo!タグ(サイトジェネラルタグ、2026-09-27導入。2026-10-15にサイトリターゲティングを追加)。
       全ページ共通のこのLayout.astroに1回だけ設置する(二重設置しない)。管理画面発行時のタグをそのまま使用。
-      コンバージョン測定タグ自体は上のwindow.sokunobankTrackOutboundClick内でクリック時に
+      コンバージョン測定タグ自体は上のwindow.sokunobankFireOutboundConversion内でクリック時に
       呼び出す(離脱クリック計測のため)。
     -->
     <script is:inline define:vars={{ lpItemIds: PUBLISHED_PRODUCTS.map((p) => p.id) }}>
