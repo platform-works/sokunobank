@@ -1,0 +1,174 @@
+---
+// 発電機・ポータブル電源のYahoo!ショッピング版(2026-12-19、ユーザー指示)。
+// 発電機ページ(/categories/generator/)から外したYahoo!ショッピングの内容を、ここに保持する。
+// APIの商品一覧が中心のページのため noindex。sitemap.xml・llms.txtには載せない。
+import Layout from "../../../layouts/Layout.astro";
+import Breadcrumbs from "../../../components/Breadcrumbs.astro";
+import Disclaimer from "../../../components/Disclaimer.astro";
+import FaqSection from "../../../components/FaqSection.astro";
+import CommerceFilterPanel from "../../../components/commerce/CommerceFilterPanel.astro";
+import ProductGrid from "../../../components/commerce/ProductGrid.astro";
+import GeneratorHero from "../../../components/commerce/generator/GeneratorHero.astro";
+import GeneratorRuntime from "../../../components/commerce/generator/GeneratorRuntime.astro";
+import LandingBanner from "../../../components/commerce/generator/LandingBanner.astro";
+import StepSelector from "../../../components/commerce/generator/StepSelector.astro";
+import EnvironmentGuide from "../../../components/commerce/generator/EnvironmentGuide.astro";
+import UrgentProductsSection from "../../../components/commerce/generator/UrgentProductsSection.astro";
+import RakutenCredit from "../../../components/commerce/generator/RakutenCredit.astro";
+import { generatorConfig as c } from "../../../lib/commerce/categories/generator.config";
+
+const faq = [
+  {
+    question: "最短でいつ届く商品を探せますか？",
+    answer:
+      "本ページでは、お届け先ごとの到着日の判定・絞り込みは行っていません。条件に合う商品を選んだら、Yahoo!ショッピングの商品ページでお届け先を指定し、お届け予定日を確認してください。在庫状況や締切時刻により、お届け予定日は変動します。",
+  },
+  {
+    question: "お届け先によって商品は変わりますか？",
+    answer:
+      "本ページの商品一覧は、お届け先では変わりません。お届け日・送料・在庫は、お届け先や店舗の締切時刻によって異なるため、商品ページでお届け先を指定して確認してください。",
+  },
+  {
+    question: "表示されている配送予定は確定ですか？",
+    answer:
+      "確定ではありません。在庫・配送状況は随時変動するため、購入前に必ずYahoo!ショッピングの商品ページで最新のお届け予定をご確認ください。",
+  },
+];
+---
+
+<Layout
+  title="発電機・ポータブル電源をYahoo!ショッピングで探す"
+  description="発電機・ポータブル電源のYahoo!ショッピングの商品を、種類・容量・出力・用途の条件で絞り込んで確認できます。"
+  noindex
+>
+  <Breadcrumbs
+    items={[
+      { label: "ホーム", href: "/" },
+      { label: "カテゴリー一覧", href: "/categories/" },
+      { label: c.name, href: "/categories/generator/" },
+      { label: "Yahoo!ショッピングで探す" },
+    ]}
+  />
+
+  <div class="container">
+    <GeneratorRuntime slug={c.slug} />
+
+    <GeneratorHero
+      h1="発電機・ポータブル電源をYahoo!ショッピングで探す"
+      subheadline="種類・容量・出力・用途の条件を選んで、Yahoo!ショッピングの商品を確認できます。"
+      deliveryNote={c.deliveryNote}
+    />
+
+    <p class="back-link"><a href="/categories/generator/">発電機・ポータブル電源の選び方と安全情報を見る</a></p>
+
+    <section class="yahoo-block" id="yahoo-block" aria-label="Yahoo!ショッピングの商品">
+      {
+        c.ads?.pcBannerHtml && (
+          <div class="yahoo-ad">
+            <span class="yahoo-ad-label">PR</span>
+            <div set:html={c.ads.pcBannerHtml} />
+          </div>
+        )
+      }
+
+      <LandingBanner slug={c.slug} />
+
+      <StepSelector slug={c.slug}>
+        <EnvironmentGuide slot="spec-extra" />
+      </StepSelector>
+
+      <UrgentProductsSection slug={c.slug} apiPath={c.apiPath} />
+
+      <section id="products" class="products-section">
+        <h2 class="products-heading">商品比較・絞り込み</h2>
+
+        <details class="filter-toggle" open>
+          <summary class="filter-toggle-summary">条件を絞り込む</summary>
+          <div class="filter-toggle-body">
+            <CommerceFilterPanel slug={c.slug} sortOptions={c.sortOptions} hideDelivery />
+          </div>
+        </details>
+
+        <p class="intro">{c.intro}</p>
+
+        <ProductGrid slug={c.slug} apiPath={c.apiPath} variant="generator" />
+
+        <Disclaimer text={c.deliveryNote} />
+      </section>
+    </section>
+
+    <FaqSection items={faq} />
+
+    <RakutenCredit />
+  </div>
+
+  {/* 画面に追随するYahoo!のオーバーレイバナー(mobileOverlayHtml)は出さない(2026-12-18、ユーザー指示を引き継ぐ) */}
+</Layout>
+
+<script is:inline>
+  // 「条件を絞り込む」はスマホ幅では閉じた状態で表示する(ペイント前に同期実行)
+  (function () {
+    if (window.matchMedia && window.matchMedia("(max-width: 720px)").matches) {
+      var details = document.querySelector(".filter-toggle");
+      if (details) details.removeAttribute("open");
+    }
+  })();
+</script>
+
+<style>
+  .back-link {
+    margin: 0 0 1rem;
+    font-size: 0.88rem;
+  }
+  .yahoo-ad {
+    margin: 0.5rem 0 1rem;
+  }
+  .yahoo-ad-label {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--color-text-muted);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    padding: 0 0.35rem;
+    margin-bottom: 0.25rem;
+  }
+  .products-section {
+    margin: 2rem 0;
+  }
+  .products-heading {
+    margin: 0 0 1rem;
+  }
+  .filter-toggle-summary {
+    display: none;
+  }
+  .intro {
+    font-size: 0.88rem;
+    color: var(--color-text-muted);
+    margin: 0.5rem 0 1rem;
+  }
+
+  @media (max-width: 720px) {
+    .filter-toggle-summary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 44px;
+      width: 100%;
+      margin-bottom: 0.75rem;
+      border: 1px solid var(--color-accent);
+      border-radius: var(--radius-md);
+      background: var(--color-accent-soft);
+      color: var(--color-accent-dark);
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    .filter-toggle[open] .filter-toggle-summary::after {
+      content: " ▲";
+    }
+    .filter-toggle:not([open]) .filter-toggle-summary::after {
+      content: " ▼";
+    }
+  }
+</style>

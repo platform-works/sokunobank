@@ -86,7 +86,7 @@ const rows = appliances.map((a) => ({ id: a.id, label: a.label, watts: a.watts, 
 </section>
 
 <script>
-  import { setSelection, trackFilterUse } from "../../../lib/commerce/generatorClient";
+  import { trackFilterUse } from "../../../lib/commerce/generatorClient";
 
   const section = document.getElementById("capacity");
   if (section) {
@@ -132,8 +132,6 @@ const rows = appliances.map((a) => ({ id: a.id, label: a.label, watts: a.watts, 
 
     applyBtn?.addEventListener("click", () => {
       if (lastWh <= 0) return;
-      // 下段のYahoo!一覧にも同じ条件を反映する(移動はしない)
-      setSelection({ capacity: { min: lastWh, max: null, label: lastWh.toLocaleString("ja-JP") + "Wh以上(計算結果)" } });
       trackFilterUse("capacity_calculator", lastWh + "Wh");
       const group = document.querySelector<HTMLElement>('[data-am-group="power-station"]');
       const target = group && !group.hidden ? group : document.getElementById("amazon-main");

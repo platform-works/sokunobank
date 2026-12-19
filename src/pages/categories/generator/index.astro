@@ -1,29 +1,14 @@
 ---
 // 発電機・ポータブル電源カテゴリー専用ページ(2026-09-28 UX改善)。
-// 他の4カテゴリー(projector/orchid/monitor/office-chair)はCommerceCategoryPage.astro
-// (共通テンプレート)を使い続けており、このページだけ専用レイアウトに切り替えている。
-// 理由: 今回のUX改善(急ぎの方セクション・用途/出力から選ぶ・クラス比較・安全上の注意等)は
-// generatorページ固有の要望であり、共通テンプレートを変更すると他4カテゴリーの見た目・挙動にも
-// 影響してしまう(スナップショットテストで検知はできるが、そもそも影響範囲を発生させないほうが安全)。
-// 商品取得(ProductGrid.astro)・フィルター(CommerceFilterPanel.astro)・ブランド訴求
-// (PickupBrandSection.astro)は既存の共通コンポーネントをそのまま再利用しており、
-// これらのコンポーネント自体は一切変更していない。
+// このページだけの専用レイアウト。Yahoo!ショッピングの内容は ./yahoo.astro に分けた(2026-12-19、ユーザー指示)。
 import Layout from "../../../layouts/Layout.astro";
 import Breadcrumbs from "../../../components/Breadcrumbs.astro";
-import Disclaimer from "../../../components/Disclaimer.astro";
 import FaqSection from "../../../components/FaqSection.astro";
-import CommerceFilterPanel from "../../../components/commerce/CommerceFilterPanel.astro";
 import PickupBrandSection from "../../../components/commerce/PickupBrandSection.astro";
-import ProductGrid from "../../../components/commerce/ProductGrid.astro";
 import GeneratorHero from "../../../components/commerce/generator/GeneratorHero.astro";
-import UrgentProductsSection from "../../../components/commerce/generator/UrgentProductsSection.astro";
 import PowerGuideSection from "../../../components/commerce/generator/PowerGuideSection.astro";
 import UsageCards from "../../../components/commerce/generator/UsageCards.astro";
 import FoldSection from "../../../components/commerce/generator/FoldSection.astro";
-import LandingBanner from "../../../components/commerce/generator/LandingBanner.astro";
-import StepSelector from "../../../components/commerce/generator/StepSelector.astro";
-import EnvironmentGuide from "../../../components/commerce/generator/EnvironmentGuide.astro";
-import GeneratorRuntime from "../../../components/commerce/generator/GeneratorRuntime.astro";
 import TypeComparison from "../../../components/commerce/generator/TypeComparison.astro";
 import DisasterGuide from "../../../components/commerce/generator/DisasterGuide.astro";
 import CapacityCalculator from "../../../components/commerce/generator/CapacityCalculator.astro";
@@ -32,7 +17,6 @@ import BuyingChecks from "../../../components/commerce/generator/BuyingChecks.as
 import AmazonMainSection from "../../../components/commerce/generator/AmazonMainSection.astro";
 import AmazonTopLink from "../../../components/commerce/generator/AmazonTopLink.astro";
 import AmazonSearchSection from "../../../components/commerce/generator/AmazonSearchSection.astro";
-import RakutenCredit from "../../../components/commerce/generator/RakutenCredit.astro";
 import SafetyNotice from "../../../components/commerce/generator/SafetyNotice.astro";
 import { generatorConfig as c } from "../../../lib/commerce/categories/generator.config";
 import { CONTENT_UPDATED_ON, useCases } from "../../../lib/commerce/generatorContent";
@@ -69,8 +53,6 @@ const pageJsonLd = {
   <Breadcrumbs items={[{ label: "ホーム", href: "/" }, { label: "カテゴリー一覧", href: "/categories/" }, { label: c.name }]} />
 
   <div class="container">
-    <GeneratorRuntime slug={c.slug} />
-
     {/* トップイメージ(2026-12-19、ユーザー提供)。画像内の「最短配送の商品を探す」に合わせ、押すと商品枠へ移動する */}
     <a class="top-image" href="#amazon-main">
       <img
@@ -143,61 +125,14 @@ const pageJsonLd = {
 
     <FaqSection items={c.faq} />
 
-    {/* Yahoo!ショッピングのブロックは最下部(2026-12-18、ユーザー指示) */}
-    <section class="yahoo-block" id="yahoo-block" aria-labelledby="yahoo-block-heading">
-      <h2 id="yahoo-block-heading" class="products-heading">Yahoo!ショッピングで探す</h2>
-      {
-        c.ads?.pcBannerHtml && (
-          <div class="yahoo-ad">
-            <span class="yahoo-ad-label">PR</span>
-            <div set:html={c.ads.pcBannerHtml} />
-          </div>
-        )
-      }
-
-      <LandingBanner slug={c.slug} />
-
-      <StepSelector slug={c.slug}>
-        <EnvironmentGuide slot="spec-extra" />
-      </StepSelector>
-
-      <UrgentProductsSection slug={c.slug} apiPath={c.apiPath} />
-
-      <section id="products" class="products-section">
-        <h2 class="products-heading">商品比較・絞り込み</h2>
-
-        <details class="filter-toggle" open>
-          <summary class="filter-toggle-summary">条件を絞り込む</summary>
-          <div class="filter-toggle-body">
-            <CommerceFilterPanel slug={c.slug} sortOptions={c.sortOptions} hideDelivery />
-          </div>
-        </details>
-
-        <p class="intro">{c.intro}</p>
-
-        <ProductGrid slug={c.slug} apiPath={c.apiPath} variant="generator" />
-
-        <Disclaimer text={c.deliveryNote} />
-      </section>
-    </section>
-
-    <RakutenCredit />
   </div>
 
-  {/* 画面に追随するYahoo!のオーバーレイバナー(mobileOverlayHtml)は、このページでは出さない(2026-12-18、ユーザー指示) */}
 </Layout>
 
 <script is:inline>
-  // 「条件を絞り込む」の開閉制御(2026-09-28導入)。PickupBrandSection.astroの
-  // 「成り立ち・特徴」と同じ確立済みパターンを踏襲: サーバー側では常にopenでレンダリングし
-  // (JS無効環境では常にフィルターが見える)、モバイル幅の場合だけこのインラインスクリプトで
-  // ペイント前に同期的にopen属性を外す。PC(721px以上)は常に開いたまま
-  // (=従来通りフィルターが常時表示され、挙動は変わらない)。
   (function () {
     if (window.matchMedia && window.matchMedia("(max-width: 720px)").matches) {
-      var details = document.querySelector(".filter-toggle");
-      if (details) details.removeAttribute("open");
-      // 知識系セクション(比較表・災害ガイド・計算ツール等)もスマホでは折りたたみ、商品一覧までの距離を縮める
+      // 知識系セクション(比較表・災害ガイド・計算ツール等)はスマホでは折りたたむ
       document.querySelectorAll(".fold").forEach(function (d) {
         d.removeAttribute("open");
       });
@@ -221,61 +156,7 @@ const pageJsonLd = {
   :global(#buying-checks) {
     scroll-margin-top: 5.5rem;
   }
-  .yahoo-block {
-    margin: 2.5rem 0 0;
-  }
-  .yahoo-ad {
-    margin: 0.5rem 0 1rem;
-  }
-  .yahoo-ad-label {
-    display: inline-block;
-    font-size: 0.68rem;
-    font-weight: 700;
-    color: var(--color-text-muted);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    padding: 0 0.35rem;
-    margin-bottom: 0.25rem;
-  }
-  .products-section {
-    margin: 2rem 0;
-  }
-  .products-heading {
-    margin: 0 0 1rem;
-  }
-  .filter-toggle-summary {
-    display: none;
-  }
-  .intro {
-    font-size: 0.88rem;
-    color: var(--color-text-muted);
-    margin: 0.5rem 0 1rem;
-  }
   .seo-section {
     margin-block: 2.25rem;
-  }
-
-  @media (max-width: 720px) {
-    .filter-toggle-summary {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      height: 44px;
-      width: 100%;
-      margin-bottom: 0.75rem;
-      border: 1px solid var(--color-accent);
-      border-radius: var(--radius-md);
-      background: var(--color-accent-soft);
-      color: var(--color-accent-dark);
-      font-weight: 700;
-      font-size: 0.92rem;
-      cursor: pointer;
-    }
-    .filter-toggle[open] .filter-toggle-summary::after {
-      content: " ▲";
-    }
-    .filter-toggle:not([open]) .filter-toggle-summary::after {
-      content: " ▼";
-    }
   }
 </style>
