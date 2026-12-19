@@ -1,0 +1,18 @@
+---
+// 法人の緊急調達ページ(/lp/biz/)への入口。トップページとカテゴリー一覧で使う(2026-12-19、ユーザー指示)。
+import CategoryCard from "./CategoryCard.astro";
+import { BIZ_PAGES } from "../data/lp/biz-pages";
+---
+
+<div class="biz-links-block" id="biz-procurement">
+  <h2>法人の急ぎの調達(PR)</h2>
+  <p>確認項目を整理してから、Amazonの商品を見られるページです。</p>
+  <div class="biz-links-grid">
+    {BIZ_PAGES.map((p) => <CategoryCard name={p.name} href={`/lp/biz/${p.slug}/`} ctaLabel="確認して商品を見る →" />)}
+  </div>
+</div>
+
+<style>
+  .biz-links-block { margin-top: 2.5rem; }
+  .biz-links-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.1rem; }
+</style>

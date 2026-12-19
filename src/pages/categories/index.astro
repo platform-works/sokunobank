@@ -2,6 +2,7 @@
 import Layout from "../../layouts/Layout.astro";
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import CategoryCard from "../../components/CategoryCard.astro";
+import BizLinks from "../../components/BizLinks.astro";
 import { getPublishedCategories } from "../../data/loadCategories";
 import { upcomingCategories, commerceCategories } from "../../data/site-nav";
 
@@ -71,6 +72,8 @@ function speedKey(category: (typeof categories)[number]) {
         ))
       }
     </div>
+
+    <BizLinks />
   </div>
 </Layout>
 

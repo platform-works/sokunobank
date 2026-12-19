@@ -1,0 +1,137 @@
+---
+// 法人の緊急調達ページ(2026-12-19)。内容は src/data/lp/biz-pages.ts。広告の着地用のためnoindex。
+import Layout from "../../../layouts/Layout.astro";
+import Breadcrumbs from "../../../components/Breadcrumbs.astro";
+import FaqSection from "../../../components/FaqSection.astro";
+import AmazonMainSection from "../../../components/commerce/generator/AmazonMainSection.astro";
+import { BIZ_PAGES, type BizPage } from "../../../data/lp/biz-pages";
+import { amazonKeywordUrl } from "../../../lib/commerce/amazonLink";
+import type { AmazonPageSlug } from "../../../lib/amazon/pages";
+
+export function getStaticPaths() {
+  return BIZ_PAGES.map((page) => ({ params: { slug: page.slug }, props: { page } }));
+}
+const { page } = Astro.props as { page: BizPage };
+---
+
+<Layout title={page.title} description={page.lead} noindex>
+  <Breadcrumbs items={[{ label: "ホーム", href: "/" }, { label: page.name, href: `/lp/biz/${page.slug}/` }]} />
+
+  <div class="container biz">
+    <p class="biz-pr">PR・このページはAmazonアソシエイトのリンクを含みます。</p>
+    <h1>{page.h1}</h1>
+    <p>{page.lead}</p>
+    <p class="biz-note">価格・在庫・配送日は変動します。購入前にAmazonの商品ページでご確認ください。</p>
+    <p><a class="btn btn-primary" href="#amazon-main">Amazonの商品を見る</a></p>
+
+    <section>
+      <h2>{page.checkHeading}</h2>
+      <dl class="biz-checks">
+        {page.checks.map((c) => (
+          <div>
+            <dt>{c.item}</dt>
+            <dd>{c.detail}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    {page.calc && (
+      <section class="biz-calc card" data-calc={page.calc.kind}>
+        <h2>{page.calc.heading}</h2>
+        <div class="biz-fields">
+          {page.calc.fields.map((f) => (
+            <label>
+              <span>{f.label}</span>
+              <input data-field={f.id} type={f.type ?? "number"} value={f.value} min="0" />
+            </label>
+          ))}
+        </div>
+        <p class="biz-result" role="status" data-result></p>
+        <p class="biz-note">{page.calc.note}</p>
+      </section>
+    )}
+
+    <AmazonMainSection slug={`biz-${page.slug}` as AmazonPageSlug} />
+
+    <section id="amazon-search">
+      <h2>Amazonでも探す</h2>
+      <ul class="biz-links">
+        {page.links.map((l) => (
+          <li>
+            <a class="btn btn-secondary" href={amazonKeywordUrl(l.keyword)} target="_blank" rel="sponsored noopener">{l.label}をAmazonで検索(PR)</a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <FaqSection items={page.faq} />
+
+    {page.sources && (
+      <section>
+        <h2>出典</h2>
+        <ul>
+          {page.sources.map((s) => (
+            <li><a href={s.url} target="_blank" rel="noopener">{s.label}</a></li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <section>
+      <h2>関連ページ</h2>
+      <ul>
+        {page.related.map((r) => (
+          <li><a href={r.href}>{r.label}</a></li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</Layout>
+
+<script>
+  const box = document.querySelector<HTMLElement>("[data-calc]");
+  if (box) {
+    const out = box.querySelector<HTMLElement>("[data-result]")!;
+    const value = (id: string) => box.querySelector<HTMLInputElement>(`[data-field="${id}"]`)?.value ?? "";
+    const n = (id: string) => Math.max(0, Number(value(id)) || 0);
+    const f = (x: number) => x.toLocaleString("ja-JP");
+    const update = () => {
+      const kind = box.dataset.calc;
+      if (kind === "budget") out.textContent = `合計の目安: ${f(n("a") * n("b"))}円`;
+      else if (kind === "stock") {
+        const water = n("a") * n("b") * n("c");
+        out.textContent = `水 ${f(water)}L(2Lボトル${f(Math.ceil(water / 2))}本)、食事 ${f(n("a") * n("b") * n("d"))}食`;
+      } else if (kind === "perUnit") out.textContent = n("b") ? `${f(Math.ceil(n("a") / n("b")))}台` : "1台に座る人数を入力してください";
+      else if (kind === "spare") out.textContent = `${f(n("a") + n("b"))}台`;
+      else {
+        const d = new Date(`${value("a")}T00:00:00`);
+        if (Number.isNaN(d.getTime())) out.textContent = "開催日を入力してください";
+        else {
+          d.setDate(d.getDate() - n("b"));
+          out.textContent = `${d.toLocaleDateString("ja-JP")}までに到着しておくと安心です`;
+        }
+      }
+    };
+    box.addEventListener("input", update);
+    update();
+  }
+</script>
+
+<style>
+  .biz { max-width: 960px; padding-bottom: 3rem; }
+  .biz h1 { font-size: 1.6rem; line-height: 1.4; }
+  .biz-pr, .biz-note { color: var(--color-text-muted); font-size: 0.85rem; }
+  .biz-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.75rem; }
+  .biz-checks div { border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 0.75rem 0.9rem; }
+  .biz-checks dt { font-weight: 700; }
+  .biz-checks dd { margin: 0.25rem 0 0; font-size: 0.9rem; }
+  .biz-calc { padding: 1rem; }
+  .biz-calc h2 { margin-top: 0; }
+  .biz-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; }
+  .biz-fields label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.85rem; font-weight: 600; }
+  .biz-fields input { min-height: 44px; padding: 0 0.6rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font: inherit; width: 100%; box-sizing: border-box; }
+  .biz-result { font-size: 1.2rem; font-weight: 700; }
+  .biz-links { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .biz-links .btn { height: auto; min-height: 44px; white-space: normal; }
+</style>

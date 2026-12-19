@@ -6,6 +6,55 @@ export const amazonSearchPageUrl = (itemId: string) =>
   `https://www.amazon.co.jp/s?k=${encodeURIComponent(AMAZON_SEARCH_ITEMS[itemId])}&tag=${AMAZON_TAG}`;
 
 export const AMAZON_PAGES = {
+  "biz-laptop": {
+    name: "法人向けノートPC",
+    groups: [
+      { id: "biz-laptop", title: "ノートパソコン(Windows 11 Pro)" },
+      { id: "biz-laptop-office", title: "Office付きノートパソコン" },
+    ],
+  },
+  "biz-emergency-food": {
+    name: "保存水・非常食",
+    groups: [
+      { id: "biz-food", title: "非常食セット" },
+      { id: "biz-water", title: "長期保存水" },
+    ],
+  },
+  "biz-event-tent": {
+    name: "イベントテント",
+    groups: [
+      { id: "biz-tent", title: "テント" },
+      { id: "biz-tent-weight", title: "テント用の重り" },
+    ],
+  },
+  "biz-intercom": {
+    name: "業務用インカム",
+    groups: [
+      { id: "biz-intercom", title: "トランシーバー" },
+      { id: "biz-earphone", title: "イヤホンマイク" },
+    ],
+  },
+  "biz-folding-table": {
+    name: "折りたたみ会議テーブル",
+    groups: [
+      { id: "biz-table", title: "折りたたみテーブル" },
+      { id: "biz-table-stack", title: "平行スタックテーブル" },
+    ],
+  },
+  "biz-work-platform": {
+    name: "作業台・足場台",
+    groups: [
+      { id: "biz-scaffold", title: "可搬式作業台" },
+      { id: "biz-ladder", title: "足場台" },
+    ],
+  },
+  "biz-industrial-heater": {
+    name: "業務用ヒーター",
+    groups: [
+      { id: "biz-jet-heater", title: "ジェットヒーター・業務用ヒーター" },
+      { id: "biz-stove", title: "石油ストーブ" },
+    ],
+  },
   generator: {
     name: "発電機・ポータブル電源",
     groups: [

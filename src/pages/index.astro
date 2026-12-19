@@ -2,6 +2,7 @@
 import Layout from "../layouts/Layout.astro";
 import UptPromoBanner from "../components/UptPromoBanner.astro";
 import CategoryCard from "../components/CategoryCard.astro";
+import BizLinks from "../components/BizLinks.astro";
 import GuideCard from "../components/GuideCard.astro";
 import { getPublishedCategories } from "../data/loadCategories";
 import HeroSearch from "../components/HeroSearch.astro";
@@ -268,6 +269,7 @@ function speedKey(category: (typeof categories)[number]) {
       <p class="see-all">
         <a href="/categories/">すべてのカテゴリーを見る →</a>
       </p>
+      <BizLinks />
     </div>
   </section>
 
