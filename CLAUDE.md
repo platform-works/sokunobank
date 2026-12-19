@@ -95,6 +95,7 @@ Yahoo!ショッピング(Yahoo!デベロッパーAPI)・ValueCommerceなど、AP
     5. ブランド・出力・用途別の折りたたみ → 解説 → 安全情報 → FAQ
     6. 「Yahoo!ショッピングで探す」ブロック(`#yahoo-block`、**最下部**):ValueCommerceのPCバナー(追随しない)→STEP選択→急ぎの商品→絞り込み・一覧
     7. 楽天クレジット
+  - (2026-12-19、ユーザー指示)上の6「Yahoo!ショッピングで探す」ブロックと7の楽天クレジットは、発電機ページから削除して `/categories/generator/yahoo/`(`generator/yahoo.astro`、noindex・sitemap対象外・llms.txt非掲載)に移した。発電機ページにはYahoo!の内容もこのページへのリンクも置かない。他カテゴリーの下段のYahoo!ブロックは変えない
   - Amazon APIを呼ぶ箇所は上の1・4。検索の項目は4つ(generator・power-station・extension-cord・fuel-can)で、サーバー側キャッシュを共有する。呼び出し箇所や項目を増やすときは、呼び出し上限を確認する
   - 画面に追随するYahoo!ショッピングのオーバーレイバナー(`mobileOverlayHtml`)は、このページでは出さない(2026-12-18、ユーザー指示)。下の「PCバナー+スマホ用を必ず設定する」の例外。他のカテゴリーは変えない
   - Amazonの商品は発電機・ポータブル電源が各6件。大きな画像・ブランド・価格・在庫・ポイント・販売元を表示し、商品の特徴は`<details>`で普段は閉じる。特徴の文章はAmazon掲載情報のまま出し、加工・要約しない。レビューと納期はAPIで取得できないため表示しない
@@ -137,6 +138,7 @@ Yahoo!ショッピング(Yahoo!デベロッパーAPI)・ValueCommerceなど、AP
 
 - 内容は `src/data/lp/biz-pages.ts`、テンプレートは `src/pages/lp/biz/[slug].astro`、検索語は `src/lib/amazon/bizKeywords.ts`、商品枠は `src/lib/amazon/pages.ts` の `biz-*`
 - 入口は、トップページとカテゴリー一覧の `BizLinks.astro`
+- ページ上部の順(2026-12-19、遷移率改善): 見出し・リード→Amazonへの直行ボタン→商品枠(各グループ3件+「残りの商品も表示する」)→確認項目・計算機。スマホは画像を左に置いた小さいカード
 - **noindex・sitemap対象外・llms.txt非掲載**。indexする場合はユーザーに確認する。Yahoo!のブロックは置かない
 - 公的な制度・数値は、本文を読んで確認できた出典があるものだけを書く(2026-12-19時点は強風時のテント固定と一酸化炭素中毒の東京消防庁のみ。備蓄量の公式数値、無線の免許区分、作業台の安全基準は未確認)
 - 有料広告経由の購入がAmazonの適格販売になるかは未確認。出稿前に確認する
