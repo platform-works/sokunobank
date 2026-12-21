@@ -11,6 +11,8 @@ export interface BizPage {
   checkHeading: string;
   checks: { item: string; detail: string }[];
   calc?: { kind: "budget" | "stock" | "perUnit" | "spare" | "deadline"; heading: string; note: string; fields: BizCalcField[] };
+  /** 直行ボタンの下に出す、種類別のAmazon検索リンク */
+  quickLinks?: { label: string; keyword: string }[];
   links: { label: string; keyword: string }[];
   faq: { question: string; answer: string }[];
   sources?: { label: string; url: string }[];
@@ -167,6 +169,11 @@ export const BIZ_PAGES: BizPage[] = [
       { item: "暖房の対象面積", detail: "商品に表示された適用面積を、使う場所の広さと比べます。" },
       { item: "電源と燃料", detail: "必要な電圧、燃料の種類、タンク容量と燃焼時間を確認します。" },
       { item: "周囲の可燃物", detail: "必要な離隔を確保できるかを確認します。" },
+    ],
+    quickLinks: [
+      { label: "灯油のジェットヒーター", keyword: "ジェットヒーター 灯油" },
+      { label: "対流型の石油ストーブ", keyword: "対流型 石油ストーブ 大型" },
+      { label: "燃焼しない電気ヒーター", keyword: "遠赤外線 電気ヒーター 業務用" },
     ],
     links: [{ label: "一酸化炭素警報器", keyword: "一酸化炭素警報器 業務用" }, { label: "灯油缶", keyword: "灯油缶 ポリタンク" }],
     faq: [

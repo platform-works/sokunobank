@@ -3,6 +3,7 @@
 import Layout from "../../../layouts/Layout.astro";
 import Breadcrumbs from "../../../components/Breadcrumbs.astro";
 import FaqSection from "../../../components/FaqSection.astro";
+import AmazonCompact from "../../../components/commerce/AmazonCompact.astro";
 import AmazonMainSection from "../../../components/commerce/generator/AmazonMainSection.astro";
 import { BIZ_PAGES, type BizPage } from "../../../data/lp/biz-pages";
 import { amazonKeywordUrl } from "../../../lib/commerce/amazonLink";
@@ -26,7 +27,19 @@ const topUrl = amazonSearchPageUrl(AMAZON_PAGES[amazonSlug].groups[0].id);
     <p class="biz-note">価格・在庫・配送日は変動します。購入前にAmazonの商品ページでご確認ください。</p>
     <p><a class="btn btn-primary btn-lg biz-top-btn" href={topUrl} target="_blank" rel="sponsored noopener">{page.name}の価格をAmazonで見る(PR)</a></p>
 
-    <AmazonMainSection slug={amazonSlug} />
+    {page.quickLinks && (
+      <ul class="biz-links" aria-label="種類から選ぶ">
+        {page.quickLinks.map((l) => (
+          <li>
+            <a class="btn btn-secondary" href={amazonKeywordUrl(l.keyword)} target="_blank" rel="sponsored noopener">{l.label}(PR)</a>
+          </li>
+        ))}
+      </ul>
+    )}
+
+    <AmazonCompact>
+      <AmazonMainSection slug={amazonSlug} />
+    </AmazonCompact>
 
     <section>
       <h2>{page.checkHeading}</h2>
@@ -92,19 +105,6 @@ const topUrl = amazonSearchPageUrl(AMAZON_PAGES[amazonSlug].groups[0].id);
 </Layout>
 
 <script>
-  // 商品は各グループ3件を先に出し、残りはボタンで開く(確認項目までが長くならないように)
-  document.querySelectorAll<HTMLElement>(".biz [data-am-group]").forEach((group) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "btn btn-secondary biz-more-btn";
-    button.textContent = "残りの商品も表示する";
-    button.addEventListener("click", () => {
-      group.classList.add("is-open");
-      button.remove();
-    });
-    group.querySelector("[data-am-list]")?.after(button);
-  });
-
   const box = document.querySelector<HTMLElement>("[data-calc]");
   if (box) {
     const out = box.querySelector<HTMLElement>("[data-result]")!;
@@ -150,23 +150,4 @@ const topUrl = amazonSearchPageUrl(AMAZON_PAGES[amazonSlug].groups[0].id);
   .biz-links { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.6rem; }
   .biz-links .btn { height: auto; min-height: 44px; white-space: normal; }
   .biz-top-btn { height: auto; min-height: 48px; white-space: normal; }
-</style>
-
-<style is:global>
-  /* 商品カードはJSで追加されるため global。このページ(.biz)だけに適用する */
-  .biz .amazon-main { margin-top: 0.75rem; }
-  .biz [data-am-group]:not(.is-open) .am-list > li:nth-child(n + 4) { display: none; }
-  .biz [data-am-group]:not(:has(.am-list > li:nth-child(4))) .biz-more-btn { display: none; }
-  .biz .biz-more-btn { margin: 0 0.6rem 0.6rem 0; }
-  @media (max-width: 720px) {
-    .biz .am-lead { display: none; }
-    .biz .am-list { grid-template-columns: 1fr; gap: 0.6rem; }
-    .biz .am-list > li { padding: 0.65rem; gap: 0.25rem; }
-    .biz .am-list > li > a { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 0.15rem 0.7rem; align-content: start; }
-    .biz .am-list > li > a > * { grid-column: 2; }
-    .biz .am-list > li > a > .am-img { grid-column: 1; grid-row: 1 / span 7; align-self: start; }
-    .biz .am-list .am-name { -webkit-line-clamp: 2; font-size: 0.85rem; }
-    .biz .am-list .am-price { font-size: 1.1rem; }
-    .biz .am-list .am-go { padding-top: 0.15rem; }
-  }
 </style>

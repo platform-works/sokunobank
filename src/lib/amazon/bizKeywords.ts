@@ -14,4 +14,5 @@ export const BIZ_SEARCH_ITEMS: Record<string, string> = {
   "biz-ladder": "足場台 アルミ 作業台",
   "biz-jet-heater": "ジェットヒーター",
   "biz-stove": "対流型 石油ストーブ 大型",
+  "biz-electric-heater": "遠赤外線 電気ヒーター 業務用",
 };

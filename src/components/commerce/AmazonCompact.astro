@@ -1,0 +1,41 @@
+---
+// Amazonの商品枠を短く見せる包み(広告の着地ページ用)。各グループ3件を先に出し、残りはボタンで開く。
+// スマホは画像を左に置いた小さいカードにする。使うのは緊急調達ページとPCモニターページ。
+---
+
+<div class="am-compact">
+  <slot />
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>(".am-compact [data-am-group]").forEach((group) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn btn-secondary am-compact-more";
+    button.textContent = "残りの商品も表示する";
+    button.addEventListener("click", () => {
+      group.classList.add("is-open");
+      button.remove();
+    });
+    group.querySelector("[data-am-list]")?.after(button);
+  });
+</script>
+
+<style is:global>
+  /* 商品カードはJSで追加されるため global。.am-compact の中だけに適用する */
+  .am-compact .amazon-main { margin-top: 0.75rem; }
+  .am-compact [data-am-group]:not(.is-open) .am-list > li:nth-child(n + 4) { display: none; }
+  .am-compact [data-am-group]:not(:has(.am-list > li:nth-child(4))) .am-compact-more { display: none; }
+  .am-compact .am-compact-more { margin: 0 0.6rem 0.6rem 0; }
+  @media (max-width: 720px) {
+    .am-compact .am-lead { display: none; }
+    .am-compact .am-list { grid-template-columns: 1fr; gap: 0.6rem; }
+    .am-compact .am-list > li { padding: 0.65rem; gap: 0.25rem; }
+    .am-compact .am-list > li > a { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 0.15rem 0.7rem; align-content: start; }
+    .am-compact .am-list > li > a > * { grid-column: 2; }
+    .am-compact .am-list > li > a > .am-img { grid-column: 1; grid-row: 1 / span 7; align-self: start; }
+    .am-compact .am-list .am-name { -webkit-line-clamp: 2; font-size: 0.85rem; }
+    .am-compact .am-list .am-price { font-size: 1.1rem; }
+    .am-compact .am-list .am-go { padding-top: 0.15rem; }
+  }
+</style>

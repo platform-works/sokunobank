@@ -53,6 +53,7 @@ export const AMAZON_PAGES = {
     groups: [
       { id: "biz-jet-heater", title: "ジェットヒーター・業務用ヒーター" },
       { id: "biz-stove", title: "石油ストーブ" },
+      { id: "biz-electric-heater", title: "電気ヒーター" },
     ],
   },
   generator: {

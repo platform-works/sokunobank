@@ -105,6 +105,7 @@ Yahoo!ショッピング(Yahoo!デベロッパーAPI)・ValueCommerceなど、AP
   - 同じページにYahoo!の一覧があるため、Amazon規約(他社商品の宣伝にAmazonの情報を使わない)上のリスクは残る(ユーザーに説明済みで、下段に残す判断)
 - **例外:PCモニターページ(`/categories/monitor/`)もAmazonがメイン**(2026-12-18、ユーザー指示「発電機と同様にアマゾン主体で」)。Amazonの表示・取得のルール(画像はAPIのURLを直接参照、特徴は`<details>`、操作のたびにAPIを呼ばない、追随バナーを出さない)は上の発電機ページと同じ
   - 構成(上から順):Amazon常設リンク(PCモニター・モバイルモニター・トップ)→ヒーロー(Yahoo!バナーなし)→選び方3点(`monitor/HowToChoose.astro`)→解像度の区分・用途別の折りたたみ→Amazonの商品枠(PCモニター・モバイルモニター各6件)→「Amazonでも探す」(PCモニター・モニターアーム・ケーブル)→ブランド→解説→FAQ→「Yahoo!ショッピングで探す」ブロック(注意書き・追随しないPCバナー・STEP選択・急ぎの商品・一覧)
+  - (2026-12-22、ユーザー指示)ヒーロー直下にサイズ・解像度の検索リンク→Amazonの商品枠(`AmazonCompact`で各3件+開閉)を置き、選び方はその下
   - Amazon部品(`AmazonTopLink`・`AmazonMainSection`・`AmazonSearchSection`)は発電機と共用。ページごとの商品グループは `src/lib/amazon/pages.ts`、検索語は `keywords.ts`。検索の項目はモニター側が4つで、サイト全体では8つ
 - **例外:オフィスチェアページ(`/categories/office-chair/`)もAmazon主体**(2026-12-18、ユーザー指示。専用ページ`src/pages/categories/office-chair/index.astro`。共通テンプレート`CommerceCategoryPage.astro`は使わない)。表示・取得のルールは発電機ページと同じ。上から:Amazon常設リンク→ヒーロー→選び方(`office-chair/HowToChoose.astro`)→Amazonの商品枠(オフィスチェア・エルゴノミクスチェア各6件)→「Amazonでも探す」(チェア・チェアマット・フットレスト)→ブランド→解説→FAQ→Yahoo!ブロック(PCバナー・絞り込み・一覧)。追随バナー`mobileOverlayHtml`は出さない。title・meta・h1は変更していない
 - **会議用プロジェクター(`/categories/projector/`)もAmazon主体**(2026-12-18、ユーザー指示。専用ページ`src/pages/categories/projector/index.astro`。共通テンプレート`CommerceCategoryPage.astro`は使わない)。上から:Amazon常設リンク→ヒーロー→選び方→Amazonの商品枠(ビジネス・モバイル各6件)→「Amazonでも探す」→ブランド→解説→FAQ→Yahoo!ブロック(PCバナー・絞り込み・一覧)。追随バナー`mobileOverlayHtml`は出さない。title・meta・h1は変更していない
@@ -138,7 +139,7 @@ Yahoo!ショッピング(Yahoo!デベロッパーAPI)・ValueCommerceなど、AP
 
 - 内容は `src/data/lp/biz-pages.ts`、テンプレートは `src/pages/lp/biz/[slug].astro`、検索語は `src/lib/amazon/bizKeywords.ts`、商品枠は `src/lib/amazon/pages.ts` の `biz-*`
 - 入口は、トップページとカテゴリー一覧の `BizLinks.astro`
-- ページ上部の順(2026-12-19、遷移率改善): 見出し・リード→Amazonへの直行ボタン→商品枠(各グループ3件+「残りの商品も表示する」)→確認項目・計算機。スマホは画像を左に置いた小さいカード
+- ページ上部の順(2026-12-19、遷移率改善): 見出し・リード→Amazonへの直行ボタン→商品枠(各グループ3件+「残りの商品も表示する」)→確認項目・計算機。スマホは画像を左に置いた小さいカード(`src/components/commerce/AmazonCompact.astro`)。業務用ヒーターは直行ボタンの下に種類別の検索リンク(`quickLinks`)
 - **noindex・sitemap対象外・llms.txt非掲載**。indexする場合はユーザーに確認する。Yahoo!のブロックは置かない
 - 公的な制度・数値は、本文を読んで確認できた出典があるものだけを書く(2026-12-19時点は強風時のテント固定と一酸化炭素中毒の東京消防庁のみ。備蓄量の公式数値、無線の免許区分、作業台の安全基準は未確認)
 - 有料広告経由の購入がAmazonの適格販売になるかは未確認。出稿前に確認する

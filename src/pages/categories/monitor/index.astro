@@ -16,16 +16,23 @@ import LandingBanner from "../../../components/commerce/generator/LandingBanner.
 import PickupBrandSection from "../../../components/commerce/PickupBrandSection.astro";
 import AmazonSearchSection from "../../../components/commerce/generator/AmazonSearchSection.astro";
 import AmazonMainSection from "../../../components/commerce/generator/AmazonMainSection.astro";
+import AmazonCompact from "../../../components/commerce/AmazonCompact.astro";
 import AmazonTopLink from "../../../components/commerce/generator/AmazonTopLink.astro";
 import HowToChoose from "../../../components/commerce/monitor/HowToChoose.astro";
 import StepSelector from "../../../components/commerce/generator/StepSelector.astro";
 import GeneratorRuntime from "../../../components/commerce/generator/GeneratorRuntime.astro";
 import { monitorConfig as c } from "../../../lib/commerce/categories/monitor.config";
 import { CONTENT_UPDATED_LABEL, CONTENT_UPDATED_ON, resolutions, useCases } from "../../../lib/commerce/monitorContent";
-import { AMAZON_TAG } from "../../../lib/commerce/amazonLink";
+import { AMAZON_TAG, amazonKeywordUrl } from "../../../lib/commerce/amazonLink";
 
 const usageQuery: Record<string, string> = { gaming: "ゲーミングモニター", mobile: "モバイルモニター" };
 const usageAmazonUrl = (id: string) => `https://www.amazon.co.jp/s?k=${encodeURIComponent(usageQuery[id])}&tag=${AMAZON_TAG}`;
+
+const sizeQueries = [
+  { label: "23.8インチ", keyword: "モニター 23.8インチ" },
+  { label: "27インチ", keyword: "モニター 27インチ" },
+  { label: "4K", keyword: "モニター 4K" },
+];
 
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site).toString();
 const pageJsonLd = {
@@ -56,6 +63,18 @@ const pageJsonLd = {
       deliveryNote="価格・在庫・配送日は変動します。購入前にAmazonの商品ページで最新の情報をご確認ください。"
       updatedLabel={CONTENT_UPDATED_LABEL}
     />
+
+    <ul class="size-links" aria-label="サイズ・解像度からAmazonで探す">
+      {sizeQueries.map((q) => (
+        <li>
+          <a class="btn btn-secondary" href={amazonKeywordUrl(q.keyword)} target="_blank" rel="sponsored noopener">{q.label}(PR)</a>
+        </li>
+      ))}
+    </ul>
+
+    <AmazonCompact>
+      <AmazonMainSection slug="monitor" />
+    </AmazonCompact>
 
     <HowToChoose />
 
@@ -104,8 +123,6 @@ const pageJsonLd = {
         </div>
       </section>
     </FoldSection>
-
-    <AmazonMainSection slug="monitor" />
 
     <AmazonSearchSection slug={c.slug} lead="上のAmazon商品のほかに、関連する用品もAmazonの検索結果ページから確認できます。" />
 
@@ -190,6 +207,8 @@ const pageJsonLd = {
 </script>
 
 <style>
+  .size-links { list-style: none; padding: 0; margin: 0.5rem 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .size-links .btn { padding-inline: 0.7rem; font-size: 0.85rem; }
   .yahoo-block {
     margin: 2.5rem 0 0;
   }
