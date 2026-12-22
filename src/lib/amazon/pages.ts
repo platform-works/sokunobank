@@ -56,6 +56,55 @@ export const AMAZON_PAGES = {
       { id: "biz-electric-heater", title: "電気ヒーター" },
     ],
   },
+  "biz-cooling-wear": {
+    name: "空調服(まとめ買い)",
+    groups: [
+      { id: "biz-cooling-set", title: "空調服(セット)" },
+      { id: "biz-cooling-battery", title: "ファン・バッテリー" },
+    ],
+  },
+  "biz-commercial-microwave": {
+    name: "業務用電子レンジ",
+    groups: [
+      { id: "biz-microwave", title: "業務用電子レンジ" },
+      { id: "biz-microwave-200", title: "単相200Vの機種" },
+    ],
+  },
+  "biz-folding-chair": {
+    name: "パイプ椅子(まとめ買い)",
+    groups: [
+      { id: "biz-folding-chair", title: "パイプ椅子" },
+      { id: "biz-chair-cart", title: "椅子用の台車" },
+    ],
+  },
+  "biz-pressure-washer": {
+    name: "業務用高圧洗浄機",
+    groups: [
+      { id: "biz-washer", title: "電動式の高圧洗浄機" },
+      { id: "biz-washer-engine", title: "エンジン式の高圧洗浄機" },
+    ],
+  },
+  "biz-industrial-fan": {
+    name: "業務用扇風機・工場扇",
+    groups: [
+      { id: "biz-fan", title: "工場扇" },
+      { id: "biz-fan-large", title: "壁掛けの工場扇" },
+    ],
+  },
+  "biz-electric-carrier": {
+    name: "電動運搬車",
+    groups: [
+      { id: "biz-carrier", title: "電動運搬車" },
+      { id: "biz-carrier-cart", title: "手押し台車" },
+    ],
+  },
+  "biz-floor-polisher": {
+    name: "床洗浄機・ポリッシャー",
+    groups: [
+      { id: "biz-polisher", title: "ポリッシャー" },
+      { id: "biz-scrubber", title: "床洗浄機" },
+    ],
+  },
   generator: {
     name: "発電機・ポータブル電源",
     groups: [
