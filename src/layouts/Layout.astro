@@ -350,6 +350,14 @@ const organizationJsonLd = {
 
   html {
     -webkit-text-size-adjust: 100%;
+    /* ヘッダーの急ぎ向けの帯(37px)の分、ページ内リンクの着地位置を下げる */
+    scroll-padding-top: 37px;
+  }
+
+  @media (max-width: 720px) {
+    html {
+      scroll-padding-top: 53px;
+    }
   }
 
   body {
