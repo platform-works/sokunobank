@@ -18,6 +18,7 @@ const sections = page.groups.map((g) => ({ ...g, searchUrl: amazonSearchPageUrl(
     <span class="am-pr">PR</span>
   </div>
   <p class="am-lead">Amazonの検索結果から、{sections.map((s) => s.title).join("と")}を表示しています。価格・在庫・配送日は、各商品ページで最新の情報をご確認ください。</p>
+  <p class="am-cart">気になる商品はカートに入れて、お届け先ごとの到着予定日を確認しましょう。</p>
 
   {
     sections.map((s) => (
@@ -121,6 +122,7 @@ const sections = page.groups.map((g) => ({ ...g, searchUrl: amazonSearchPageUrl(
   .am-heading h2 { margin: 0; }
   .am-pr { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.04em; color: var(--color-text-muted); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 0 0.35rem; }
   .am-lead, .am-status, .am-note { color: var(--color-text-muted); font-size: 0.88rem; }
+  .am-cart { margin: 0 0 0.75rem; font-weight: 700; }
   .am-group { margin: 1.25rem 0; }
   .am-more { max-width: 100%; height: auto; min-height: 44px; white-space: normal; }
   .am-group h3 { margin: 0 0 0.6rem; }
