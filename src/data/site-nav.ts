@@ -220,12 +220,12 @@ export const urgentGuides: UrgentGuideLink[] = [
   },
   {
     title: "今日中に発電機を手配する",
-    description: "最短配送と注意点",
+    description: "確認する順番と注意点",
     href: "/guides/urgent-handle-generator-today/",
   },
   {
     title: "ポータブル電源を今日中に手配する",
-    description: "容量選びと翌日配送",
+    description: "容量選びと確認点",
     href: "/guides/urgent-portable-power-station/",
   },
   {

@@ -27,6 +27,16 @@ const guidePaths = [
   "/guides/nisa-basics/",
   "/guides/cosmetic-medicine-checklist/",
   "/guides/short-stature-style/",
+  "/guides/urgent-handle-generator-today/",
+  "/guides/urgent-event-generator/",
+  "/guides/urgent-portable-power-station/",
+  "/guides/urgent-power-outage-prep/",
+  "/guides/urgent-power-outage-action/",
+  "/guides/urgent-disaster-prep/",
+  "/guides/urgent-construction-supplies/",
+  "/guides/urgent-meeting-equipment/",
+  "/guides/urgent-office-chair/",
+  "/guides/urgent-opening-celebration/",
 ];
 
 export const GET: APIRoute = ({ site }) => {
