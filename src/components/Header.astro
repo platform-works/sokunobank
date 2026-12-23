@@ -1,8 +1,32 @@
 ---
+import { AMAZON_PAGES, amazonSearchPageUrl, type AmazonPageSlug } from "../lib/amazon/pages";
+
 interface Props {
   siteName: string;
 }
 const { siteName } = Astro.props;
+
+// 右上と帯の「今すぐ購入」は、開いているページの商品のAmazon検索結果へ(2026-12-23、ユーザー指示)。
+// 対応する商品がないページ(トップ・DMなど)はAmazonのトップへ。
+const GUIDE_PAGES: Record<string, AmazonPageSlug> = {
+  "urgent-event-generator": "generator",
+  "urgent-handle-generator-today": "generator",
+  "urgent-power-outage-action": "generator",
+  "urgent-power-outage-prep": "generator",
+  "urgent-office-chair": "office-chair",
+};
+const [section, second, third] = Astro.url.pathname.split("/").filter(Boolean);
+const pageKey =
+  section === "categories" ? second
+  : section === "lp" && second === "biz" ? `biz-${third}`
+  : section === "guides" ? GUIDE_PAGES[second]
+  : undefined;
+const amazonUrl =
+  section === "guides" && second === "urgent-portable-power-station"
+    ? amazonSearchPageUrl("power-station")
+    : pageKey && Object.hasOwn(AMAZON_PAGES, pageKey)
+      ? amazonSearchPageUrl(AMAZON_PAGES[pageKey as AmazonPageSlug].groups[0].id)
+      : "https://www.amazon.co.jp/?tag=sokunobank-22";
 
 const navLinks = [
   { label: "サービスを探す", href: "/#search" },
@@ -43,7 +67,7 @@ const urgentLinks = [
       </ul>
     </nav>
 
-    <a class="header-cta" href="https://www.amazon.co.jp/?tag=sokunobank-22" target="_blank" rel="sponsored noopener" data-promo="amazon-top" data-placement="header">
+    <a class="header-cta" href={amazonUrl} target="_blank" rel="sponsored noopener" data-promo="amazon-top" data-placement="header">
       <span class="header-cta-text">
         <span class="header-cta-main">Amazonなら最短着</span>
         <span class="header-cta-sub">今すぐ購入する →</span>
@@ -76,7 +100,7 @@ const urgentLinks = [
         <strong><span>Amazonなら即日発送</span><span>当日着・翌日到着も</span></strong>
         <small>※対象商品・地域・注文時刻による</small>
       </p>
-      <a href="https://www.amazon.co.jp/?tag=sokunobank-22" target="_blank" rel="sponsored noopener" data-promo="amazon-urgent" data-placement="header-line">
+      <a href={amazonUrl} target="_blank" rel="sponsored noopener" data-promo="amazon-urgent" data-placement="header-line">
         今すぐ購入<span aria-label="広告">PR</span>
       </a>
     </div>
@@ -316,6 +340,8 @@ const urgentLinks = [
 
   .nav-mobile {
     display: none;
+    flex: none;
+    white-space: nowrap;
   }
 
   /* 常時表示のCTA(ヘッダーはスクロールしても追従する)。Amazonトップへの広告リンクのためPRを併記する(2026-12-18、ユーザー指示でUp-T LPから変更) */
