@@ -2,6 +2,7 @@
 import Layout from "../../layouts/Layout.astro";
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import FaqSection from "../../components/FaqSection.astro";
+import ShareButtons from "../../components/ShareButtons.astro";
 
 const title = "停電したときと復旧後にやること|安全確認の手順";
 const description =
@@ -95,6 +96,7 @@ const faqs = [
         </ul>
         <p>確認日:2026-12-23</p>
       </section>
+      <ShareButtons {title} />
     </article>
 
     <FaqSection items={faqs} />

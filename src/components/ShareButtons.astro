@@ -1,0 +1,61 @@
+---
+// SNSシェアボタン(Threads・Xを先頭に配置)。外部スクリプトは読み込まず、各社の投稿画面へのリンクだけを置く。
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site).toString();
+const u = encodeURIComponent(url);
+const t = encodeURIComponent(title);
+const links = [
+  { method: "threads", label: "Threadsでシェア", href: `https://www.threads.com/intent/post?text=${t}&url=${u}` },
+  { method: "x", label: "Xでシェア", href: `https://x.com/intent/post?text=${t}&url=${u}` },
+  { method: "line", label: "LINEで送る", href: `https://social-plugins.line.me/lineit/share?url=${u}` },
+];
+---
+
+<div class="share" role="group" aria-label="このページを共有">
+  <p class="share-title">このページを共有</p>
+  <div class="share-row">
+    {links.map((l) => (
+      <a class="btn btn-secondary" href={l.href} target="_blank" rel="noopener" data-share={l.method}>{l.label}</a>
+    ))}
+    <button type="button" class="btn btn-secondary" data-share="copy" data-url={url}>リンクをコピー</button>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-share]").forEach((el) => {
+    el.addEventListener("click", async () => {
+      const w = window as unknown as { sokunobankTrackEvent?: (n: string, p: Record<string, unknown>) => void };
+      w.sokunobankTrackEvent?.("share_click", { method: el.dataset.share, page_path: location.pathname });
+      if (el.dataset.share !== "copy") return;
+      try {
+        await navigator.clipboard.writeText(el.dataset.url ?? location.href);
+        el.textContent = "コピーしました";
+      } catch {
+        el.textContent = "コピーできませんでした";
+      }
+    });
+  });
+</script>
+
+<style>
+  .share {
+    margin: 32px 0;
+  }
+  .share-title {
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .share-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .share-row .btn {
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+  }
+</style>

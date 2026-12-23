@@ -2,6 +2,7 @@
 import Layout from "../../layouts/Layout.astro";
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import FaqSection from "../../components/FaqSection.astro";
+import ShareButtons from "../../components/ShareButtons.astro";
 
 const title = "防災用品を急いでそろえるときの選び方と確認点";
 const description =
@@ -71,6 +72,7 @@ const faqs = [
           <li><a href="/categories/generator/">発電機・ポータブル電源を比較する</a></li>
         </ul>
       </section>
+      <ShareButtons {title} />
     </article>
 
     <FaqSection items={faqs} />
