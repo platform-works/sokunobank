@@ -109,6 +109,7 @@ Yahoo!ショッピング(Yahoo!デベロッパーAPI)・ValueCommerceなど、AP
   - Amazon部品(`AmazonTopLink`・`AmazonMainSection`・`AmazonSearchSection`)は発電機と共用。ページごとの商品グループは `src/lib/amazon/pages.ts`、検索語は `keywords.ts`。検索の項目はモニター側が4つで、サイト全体では8つ
 - **例外:オフィスチェアページ(`/categories/office-chair/`)もAmazon主体**(2026-12-18、ユーザー指示。専用ページ`src/pages/categories/office-chair/index.astro`。共通テンプレート`CommerceCategoryPage.astro`は使わない)。表示・取得のルールは発電機ページと同じ。上から:Amazon常設リンク→ヒーロー→選び方(`office-chair/HowToChoose.astro`)→Amazonの商品枠(オフィスチェア・エルゴノミクスチェア各6件)→「Amazonでも探す」(チェア・チェアマット・フットレスト)→ブランド→解説→FAQ→Yahoo!ブロック(PCバナー・絞り込み・一覧)。追随バナー`mobileOverlayHtml`は出さない。title・meta・h1は変更していない
 - **会議用プロジェクター(`/categories/projector/`)もAmazon主体**(2026-12-18、ユーザー指示。専用ページ`src/pages/categories/projector/index.astro`。共通テンプレート`CommerceCategoryPage.astro`は使わない)。上から:Amazon常設リンク→ヒーロー→選び方→Amazonの商品枠(ビジネス・モバイル各6件)→「Amazonでも探す」→ブランド→解説→FAQ→Yahoo!ブロック(PCバナー・絞り込み・一覧)。追随バナー`mobileOverlayHtml`は出さない。title・meta・h1は変更していない
+  - (2026-12-23、遷移率の改善)順番は、Amazon常設リンク→ヒーロー→用途別の検索リンク3件→Amazonの商品枠(`AmazonCompact`で各3件+開閉、カードの誘導文は「価格・お届け日を見る」)→選び方。以降は同じ
 - **テレビ・炊飯器・プリンター・シュレッダー・ホワイトボード・オフィスデスク・胡蝶蘭もAmazon主体**(2026-12-18、ユーザー指示。これで公開中の11カテゴリーすべて)。上から:Amazon常設リンク→ヒーロー→選び方→Amazonの商品枠(2グループ各6件)→「Amazonでも探す」(3件)→ブランド・解説・FAQ→Yahoo!ブロック。追随バナーは出さない。title・meta・h1は変更していない
   - プリンター・シュレッダー・ホワイトボード・オフィスデスク・胡蝶蘭は `src/components/commerce/AmazonLedCategoryPage.astro` を共用(新しい汎用カテゴリーもこれを使う)。テレビ・炊飯器は専用ページに `AmazonLead.astro` を組み込み
   - 追加するときは `src/lib/amazon/` の `pages.ts`(商品枠)・`keywords.ts`(検索語)・`howto.ts`(選び方)と、`AmazonSearchSection.astro` の項目を足す

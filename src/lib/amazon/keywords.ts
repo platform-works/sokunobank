@@ -18,7 +18,7 @@ export const AMAZON_SEARCH_ITEMS: Record<string, string> = {
   "video-cable": "DisplayPort ケーブル",
   // 会議用プロジェクターページ(2026-12-18、ユーザー指示でAmazon主体に)
   projector: "ビジネスプロジェクター",
-  "mobile-projector": "モバイルプロジェクター",
+  "mobile-projector": "モバイルプロジェクター 小型 バッテリー内蔵",
   "projector-screen": "プロジェクタースクリーン",
   "hdmi-cable": "HDMIケーブル",
   // オフィスチェアページ(2026-12-18、ユーザー指示でAmazon主体に)

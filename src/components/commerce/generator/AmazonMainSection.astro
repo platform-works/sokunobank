@@ -7,12 +7,12 @@ import { AMAZON_PAGES, amazonSearchPageUrl, type AmazonPageSlug } from "../../..
 //   - クライアント側でキャッシュしない(cache:no-store・storage不使用)、画像は保存せずAPIのURLを直接参照
 // 取得できない場合(API停止・実績条件割れ等)は、下の「Amazonでも探す」の検索リンクで代替する。
 // 価格・評価をYahoo!や他社と並べて比較する表示は作らない。
-const { slug = "generator" } = Astro.props as { slug?: AmazonPageSlug };
+const { slug = "generator", goLabel = "Amazonで詳細を見る →" } = Astro.props as { slug?: AmazonPageSlug; goLabel?: string };
 const page = AMAZON_PAGES[slug];
 const sections = page.groups.map((g) => ({ ...g, searchUrl: amazonSearchPageUrl(g.id) }));
 ---
 
-<section class="amazon-main" id="amazon-main" aria-labelledby="amazon-main-heading" data-category={slug}>
+<section class="amazon-main" id="amazon-main" aria-labelledby="amazon-main-heading" data-category={slug} data-go-label={goLabel}>
   <div class="am-heading">
     <h2 id="amazon-main-heading">Amazonで探す{page.name}</h2>
     <span class="am-pr">PR</span>
@@ -67,7 +67,7 @@ const sections = page.groups.map((g) => ({ ...g, searchUrl: amazonSearchPageUrl(
             p.features.slice(0, 5).forEach(function (f) { var fi = document.createElement("li"); fi.textContent = f; ul.appendChild(fi); });
             detailsEl.appendChild(ul);
           }
-          a.appendChild(el("span", "am-go", "Amazonで詳細を見る →"));
+          a.appendChild(el("span", "am-go", document.getElementById("amazon-main").dataset.goLabel));
           li.appendChild(a); if (detailsEl) li.appendChild(detailsEl);
           return li;
     };

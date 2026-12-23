@@ -12,8 +12,17 @@ import PickupBrandSection from "../../../components/commerce/PickupBrandSection.
 import AmazonTopLink from "../../../components/commerce/generator/AmazonTopLink.astro";
 import AmazonMainSection from "../../../components/commerce/generator/AmazonMainSection.astro";
 import AmazonSearchSection from "../../../components/commerce/generator/AmazonSearchSection.astro";
+import AmazonCompact from "../../../components/commerce/AmazonCompact.astro";
+import { amazonKeywordUrl } from "../../../lib/commerce/amazonLink";
 import HowToChoose from "../../../components/commerce/projector/HowToChoose.astro";
 import { projectorConfig as c } from "../../../lib/commerce/categories/projector.config";
+
+// 用途から直接Amazonの検索結果へ(2026-12-23、遷移率の改善)
+const useLinks = [
+  { label: "会議室向け(明るい機種)", keyword: "ビジネスプロジェクター 4000ルーメン" },
+  { label: "持ち運び用の小型", keyword: "モバイルプロジェクター 小型" },
+  { label: "近距離で映せる短焦点", keyword: "短焦点プロジェクター ビジネス" },
+];
 ---
 
 <Layout title={c.pageTitle} description={c.metaDescription}>
@@ -28,9 +37,20 @@ import { projectorConfig as c } from "../../../lib/commerce/categories/projector
       <p class="delivery-note">価格・在庫・配送日は変動します。購入前に各ショップの商品ページで最新の情報をご確認ください。</p>
     </section>
 
-    <HowToChoose />
+    <ul class="use-links" aria-label="用途から選ぶ">
+      {useLinks.map((l) => (
+        <li>
+          <a class="btn btn-secondary" href={amazonKeywordUrl(l.keyword)} target="_blank" rel="sponsored noopener">{l.label}(PR)</a>
+        </li>
+      ))}
+    </ul>
 
-    <AmazonMainSection slug="projector" />
+    {/* 商品は選び方より先に、小さいカードで各3件を出す(2026-12-23、遷移率の改善) */}
+    <AmazonCompact>
+      <AmazonMainSection slug="projector" goLabel="Amazonで価格・お届け日を見る →" />
+    </AmazonCompact>
+
+    <HowToChoose />
 
     <AmazonSearchSection slug="projector" lead="上のAmazon商品のほかに、関連する用品もAmazonの検索結果ページから確認できます。" />
 
@@ -85,4 +105,14 @@ import { projectorConfig as c } from "../../../lib/commerce/categories/projector
   .yahoo-ad-label { display: inline-block; font-size: 0.68rem; font-weight: 700; color: var(--color-text-muted); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 0 0.35rem; margin-bottom: 0.25rem; }
   .intro { font-size: 0.88rem; color: var(--color-text-muted); margin: 0.5rem 0 1rem; }
   .seo-section { margin-block: 2.25rem; }
+  .use-links { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.9rem 0 0; padding: 0; }
+  .use-links .btn { height: auto; min-height: 44px; white-space: normal; padding-inline: 0.8rem; font-size: 0.88rem; }
+  /* カードの誘導文はボタン風にする(商品カードはJSで追加されるためglobal) */
+  :global(.amazon-main[data-category="projector"] .am-list .am-go) {
+    background: #ff9900;
+    color: #131921;
+    border-radius: var(--radius-sm);
+    padding: 0.5rem 0.4rem;
+    text-align: center;
+  }
 </style>
